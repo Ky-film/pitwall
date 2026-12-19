@@ -1,5 +1,5 @@
-<h1 align="center"><img src="docs/brand/pitwail.svg" alt="PitwAll" width="760"></h1>
-<p align="center"><b>Work with all your AIs in one place</b></p>
+<h1 align="center"><img src="docs/brand/pitwall-logo.webp" alt="PitwAll" width="760"></h1>
+<h3 align="center">Work with all your AIs in one place</h3>
 <p align="center">
   <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-2f81f7">
   <img alt="Windows and macOS (Apple Silicon)" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20Apple%20Silicon-555">
@@ -11,13 +11,11 @@
 <p align="center">Windows · macOS (Apple Silicon) · <a href="README.ko.md">한국어</a></p>
 <p align="center">Tell me what you need or what's broken, and I'll fix it as quickly as I can → <a href="#feedback">Feedback</a></p>
 
----
+<p align="center"><img src="docs/img/en/board-four-bar.webp" alt="Four accounts on the desktop: Claude, ChatGPT, Gemini and Higgsfield"></p>
 
 PitwAll is a desktop app that shows several AI accounts in one window: how much of each limit is left, and the sessions of each account, which open right next to the list already signed in. AI apps on the same computer can also ask PitwAll which account to use (MCP).
 
 **Why it exists.** Most AI services can't read their own usage. Ask Claude, ChatGPT or Gemini how much of your limit is left, or when it resets, and they usually can't tell you. PitwAll reads those numbers from each account and hands them to your AI apps over MCP, so an assistant can check its own remaining limit, pick an account that still has room, and plan its work around the next reset.
-
-![One account and eight accounts on the desktop](docs/img/en/board-one-many.webp)
 
 It runs on Windows and macOS. The interface is in English and Korean. Pick one when you install, or switch any time in **Settings › General › Language**. Every screenshot here uses sample accounts and made-up session titles, and the pages inside the session panes are stand-ins drawn for the screenshots, not the real sites.
 
@@ -258,11 +256,11 @@ This is how the app starts: no window frame or background, only the glass cards 
 
 The empty space between and below the cards lets the mouse through, so you can click and drag whatever is behind it.
 
-![Four accounts with the menu bar showing](docs/img/en/board-four-bar.webp)
+![Four accounts as floating glass cards, with the menu bar hidden](docs/img/en/board-four.webp)
 
 If you want the background back while the mouse is over the window, turn off **Keep background hidden** in Settings. Turn off **Cards only** for a regular window.
 
-![The regular window with one account, and with eight](docs/img/en/window-one-many.webp)
+![Four accounts in the regular window](docs/img/en/window-four-glass.webp)
 
 ### Themes
 

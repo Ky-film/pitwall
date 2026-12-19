@@ -1,5 +1,5 @@
-<h1 align="center"><img src="docs/brand/pitwail.svg" alt="PitwAll" width="760"></h1>
-<p align="center"><b>여러 AI를 모두 한 곳에서 작업하세요</b></p>
+<h1 align="center"><img src="docs/brand/pitwall-logo.webp" alt="PitwAll" width="760"></h1>
+<h3 align="center">여러 AI를 모두 한 곳에서 작업하세요</h3>
 <p align="center">
   <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-2f81f7">
   <img alt="Windows and macOS (Apple Silicon)" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20Apple%20Silicon-555">
@@ -11,13 +11,11 @@
 <p align="center">Windows · macOS(Apple Silicon) · <a href="README.md">English</a></p>
 <p align="center">원하는 기능이나 오류를 알려 주시면 최대한 빨리 반영합니다 → <a href="#피드백">피드백</a></p>
 
----
+<p align="center"><img src="docs/img/board-four-bar.webp" alt="바탕화면에 띄워 둔 계정 4개 화면: Claude, ChatGPT, Gemini, Higgsfield"></p>
 
 PitwAll은 여러 AI 계정을 한 창에서 보는 데스크톱 앱입니다. 계정마다 한도가 얼마나 남았는지 보여 주고, 각 계정의 세션을 목록 바로 옆에 로그인된 상태로 열어 작업할 수 있습니다. 같은 컴퓨터의 AI 앱이 PitwAll에 어느 계정을 쓸지 물어볼 수도 있습니다(MCP).
 
 **왜 만들었나요.** AI 서비스는 대부분 자기 사용량을 스스로 읽지 못합니다. Claude · ChatGPT · Gemini에게 한도가 얼마나 남았는지, 언제 초기화되는지 물어도 대개 답하지 못합니다. PitwAll은 계정마다 그 숫자를 읽어 와 MCP로 AI 앱에 넘겨줍니다. 그래서 AI가 자기 남은 한도를 직접 확인하고, 여유 있는 계정을 고르고, 다음 초기화 시각에 맞춰 일을 나눌 수 있습니다.
-
-![바탕화면에 띄워 둔 계정 1개 화면과 계정 8개 화면](docs/img/board-one-many.webp)
 
 Windows와 macOS에서 동작합니다. 인터페이스는 한국어와 영어를 지원합니다. 설치할 때 고르고, **설정 › 일반 › 언어**에서 언제든 바꿀 수 있습니다. 여기에 실린 모든 스크린샷은 샘플 계정과 임의로 만든 세션 제목을 사용했고, 세션 영역 안의 웹 페이지도 실제 사이트가 아니라 스크린샷용으로 그린 대체 화면입니다.
 
@@ -258,11 +256,11 @@ Higgsfield 칸은 다른 칸보다 더 많은 정보를 보여 줍니다.
 
 칸 사이와 칸 아래의 빈 곳은 마우스를 받지 않아서, 그 뒤에 있는 창을 그대로 클릭하거나 드래그할 수 있습니다.
 
-![메뉴바가 표시된 계정 4개 화면](docs/img/board-four-bar.webp)
+![메뉴바 없이 유리 칸만 떠 있는 계정 4개 화면](docs/img/board-four.webp)
 
 마우스를 올렸을 때 배경도 보이게 하려면 설정에서 '바탕 계속 숨기기'를 끄면 됩니다. '칸만 띄우기'를 끄면 일반 창 형태로 동작합니다.
 
-![계정 1개일 때와 8개일 때의 일반 창 모습](docs/img/window-one-many.webp)
+![일반 창으로 띄운 계정 4개 화면](docs/img/window-four-glass.webp)
 
 ### 테마
 
