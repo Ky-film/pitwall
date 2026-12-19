@@ -11,6 +11,8 @@
 
 PitwAll is a desktop app that shows several AI accounts in one window: how much of each limit is left, and the sessions of each account, which open right next to the list already signed in. AI apps on the same computer can also ask PitwAll which account to use (MCP).
 
+**Why it exists.** Most AI services can't read their own usage. Ask Claude, ChatGPT or Gemini how much of your limit is left, or when it resets, and they usually can't tell you. PitwAll reads those numbers from each account and hands them to your AI apps over MCP, so an assistant can check its own remaining limit, pick an account that still has room, and plan its work around the next reset.
+
 ![One account and eight accounts on the desktop](docs/img/en/board-one-many.webp)
 
 It runs on Windows and macOS. The interface is in English and Korean. Pick one when you install, or switch any time in **Settings › General › Language**. Every screenshot here uses sample accounts and made-up session titles, and the pages inside the session panes are stand-ins drawn for the screenshots, not the real sites.
