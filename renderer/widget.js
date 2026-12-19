@@ -216,13 +216,19 @@ function logoEl() {
   return logoSync(s);
 }
 
+/** 갱신 시각이 자리가 모자라 '1:…'처럼 잘리면 통째로 숨김(자리는 그대로 — 단추가 움직이지 않게). 영어 '5 running · 1:08 AM'에서 잘렸음(12-19) */
+function cutHide(t) {
+  requestAnimationFrame(() => { if (t.isConnected && t.scrollWidth > t.clientWidth + 1) t.classList.add('cut'); });
+  return t;
+}
+
 /** 맨 아래 줄: [작업 중 n] [목록 묶음 1/2] 갱신 시각 … [항상 위][설정][크게 보기][✕] */
 function footEl(view, { running = true, group = '' } = {}) {
   return el('div', { class: 'w-foot' }, [
     logoEl(),
     running && view.running ? runEl(view.running) : null,
     group ? el('span', { class: 'w-grp', text: group }) : null,
-    el('span', { class: 'w-time w-ell', text: view.updated, title: view.every }),   // 풍선말: 'N분마다 갱신'(영어는 칸이 좁아 간격을 '3m'로만 씀)
+    cutHide(el('span', { class: 'w-time w-ell', text: view.updated, title: view.every })),   // 풍선말: 'N분마다 갱신'(영어는 칸이 좁아 간격을 '3m'로만 씀)
     topBtn(),
     settingsBtn(),
     expandBtn(),

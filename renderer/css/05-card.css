@@ -290,6 +290,8 @@ html[data-look] #board .meter-num .trend:not(.warm):not(.hot):not(.zero) { color
 .rg-row:has(> .rg:nth-child(2):last-child) .rg-dial { width: min(68px, 100%); }
 .rg-row:has(> .rg:nth-child(2):last-child) .rg-num { font-size: 18px; }
 .rg-row:has(> .rg:nth-child(4)) .rg-dial { width: min(44px, 100%); }
+/* 게이지가 셋 이상이면 리셋 글('3일 4시간 뒤')이 옆 칸 글과 거의 붙음(12-19 깃허브 그림 점검) — 글을 조금 줄이고 자간을 좁혀 사이를 띄움 */
+.rg-row:has(> .rg:nth-child(3)) .rg-w { font-size: 9.5px; letter-spacing: -.03em; }
 .rg-row:has(> .rg:nth-child(4)) .rg-num { font-size: 12px; }
 .rg-row:has(> .rg:nth-child(4)) .rg-num small { display: none; }
 .rg-row:has(> .rg:nth-child(4)) .rg-l { font-size: 9.5px; }

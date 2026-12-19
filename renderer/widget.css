@@ -117,6 +117,7 @@ html.wg[data-look="glass"] .w-panel {
 }
 .w-foot .w-run { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); flex: 0 0 auto; }
 .w-foot .w-time { flex: 1 1 auto; }
+.w-foot .w-time.cut { visibility: hidden; }   /* 잘린 시각은 숨김(widget.js cutHide) */
 .w-foot .w-run + .w-time::before { content: '·'; margin: 0 6px 0 0; color: var(--text-3); }
 
 /* 빈 판 */
