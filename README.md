@@ -30,9 +30,9 @@ It runs on Windows and macOS. The interface is in English and Korean. Pick one w
 - [Higgsfield](#higgsfield)
 - [What it reads](#what-it-reads)
 - [Usage over time](#usage-over-time-and-api-spend)
-- [Cards only](#cards-only)
 - [Alerts](#alerts)
 - [Making it yours](#making-it-yours)
+- [Themes and look](#themes-and-look)
 - [Phone](#phone-and-web)
 - [Install](#install)
 - [When it fits](#when-it-fits)
@@ -214,20 +214,6 @@ Alongside each limit, the card shows how fast your usage is changing.
 
 <sub>[↑ Back to contents](#contents)</sub>
 
-## Cards only
-
-This is how the app starts: no window frame or background, only the glass cards on the desktop. Move the mouse over them to show the menu bar.
-
-The empty space between and below the cards lets the mouse through, so you can click and drag whatever is behind it.
-
-![Four accounts with the menu bar showing](docs/img/en/board-four-bar.webp)
-
-If you want the background back while the mouse is over the window, turn off **Keep background hidden** in Settings. Turn off **Cards only** for a regular window.
-
-![The regular window with one account, and with eight](docs/img/en/window-one-many.webp)
-
-<sub>[↑ Back to contents](#contents)</sub>
-
 ## Alerts
 
 Alerts show on the widget, as desktop notifications, or both. Each kind and each account has its own switch. They also pile up under the bell in the menu bar, so you can catch up on what you missed. The list keeps the last 100 alerts for seven days, and clicking one highlights that account's card.
@@ -261,7 +247,25 @@ The View panel in the menu bar sets card size (60 to 200%, or automatic), cards 
 
 Other options: always on top (for all windows or one), start with the computer, hide the menu bar until the mouse comes near (on by default), fit the window height to the content, and how often to refresh (30 seconds to 5 minutes). A new window opens in the top-right corner of the screen.
 
-Themes are default and glass, light and dark, plus a monochrome switch. Limits can be rings or bars.
+<sub>[↑ Back to contents](#contents)</sub>
+
+## Themes and look
+
+### Cards only
+
+This is how the app starts: no window frame or background, only the glass cards on the desktop. Move the mouse over them to show the menu bar.
+
+The empty space between and below the cards lets the mouse through, so you can click and drag whatever is behind it.
+
+![Four accounts with the menu bar showing](docs/img/en/board-four-bar.webp)
+
+If you want the background back while the mouse is over the window, turn off **Keep background hidden** in Settings. Turn off **Cards only** for a regular window.
+
+![The regular window with one account, and with eight](docs/img/en/window-one-many.webp)
+
+### Themes
+
+Themes are default and glass, light and dark, plus a monochrome switch. Limits can be rings or bars. Set how see-through the glass cards are in the View panel in the menu bar.
 
 ![Glass light, default dark and monochrome](docs/img/en/themes.webp)
 
