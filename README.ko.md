@@ -7,7 +7,7 @@
 <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555">
 </p>
 
-<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="290" alt="최신 판 내려받기" src="https://img.shields.io/badge/%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-%EC%B5%9C%EC%8B%A0%20%ED%8C%90-2f81f7?style=for-the-badge"></a></p>
+<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="290" alt="최신 버전 내려받기" src="https://img.shields.io/badge/%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84-2f81f7?style=for-the-badge"></a></p>
 <p align="center">Windows · macOS(Apple Silicon) · <a href="README.md">English</a></p>
 
 ---
@@ -234,7 +234,7 @@ Higgsfield 칸은 다른 칸보다 더 많은 정보를 보여 줍니다.
 
 ## 설치
 
-[Releases](../../releases)에서 최신 판을 내려받으세요. Windows에서는 `PitwAll-Setup.exe`를 실행하고, macOS에서는 `PitwAll-Mac.zip`과 `PitwAll-Installer-Mac.zip`을 같은 폴더에 내려받은 뒤 `PitwAll Installer.app`을 열면 됩니다.
+[Releases](../../releases)에서 최신 버전을 내려받으세요. Windows에서는 `PitwAll-Setup.exe`를 실행하고, macOS에서는 `PitwAll-Mac.zip`과 `PitwAll-Installer-Mac.zip`을 같은 폴더에 내려받은 뒤 `PitwAll Installer.app`을 열면 됩니다.
 
 빌드 파일에는 코드 서명이 되어 있지 않습니다. Windows에서는 SmartScreen 경고가 뜨는데 '추가 정보'를 누른 뒤 '실행'을 선택하면 됩니다. macOS에서는 설치 파일을 우클릭하고 '열기'를 선택해 주세요. Mac 빌드는 Apple Silicon 전용입니다.
 
