@@ -1,0 +1,178 @@
+# Re-creates one release under the same tag so that its author becomes github-actions[bot]
+# instead of a personal login. Title, notes, prerelease flag and every asset are carried over;
+# asset names, sizes and sha256 are compared before and after. The tag itself is never deleted,
+# so download URLs (releases/download/<tag>/<name>) stay the same.
+#
+#   * Route A (tried first): create a draft next to the old release, upload, delete the old one,
+#     publish the draft. releases/latest is missing only for a few seconds.
+#   * Route B (if a second release for the same tag is refused): delete the old release first,
+#     then create and upload. releases/latest is missing for as long as the upload takes.
+#   * The release gets a new "published" time and download counters restart at 0.
+#   * Published releases only. Asset labels (optional display names) are not carried over.
+#   * If something fails, the downloaded assets are kept as a run artifact for 14 days.
+name: Republish a release as github-actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release to re-create (e.g. r1219-1616)"
+        required: true
+        type: string
+      make_latest:
+        description: "Mark the re-created release as Latest? (use false for old releases)"
+        required: true
+        type: choice
+        options: ["true", "false"]
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: republish-release
+  cancel-in-progress: false
+
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      MAKE_LATEST: ${{ inputs.make_latest }}
+    steps:
+      - name: Read the old release (title, notes, assets)
+        run: |
+          set -euo pipefail
+          mkdir -p work/before work/after
+          gh api "repos/$REPO/releases/tags/$TAG" > work/old.json
+          if [ "$(jq -r .draft work/old.json)" != "false" ]; then
+            echo "::error::$TAG is a draft - this workflow handles published releases only."; exit 1
+          fi
+          jq -r .id work/old.json > work/old_id
+          jq -r '.name // ""' work/old.json > work/title.txt
+          jq -r '.body // ""' work/old.json > work/body.md
+          jq -r '.assets[].name' work/old.json | LC_ALL=C sort > work/names_before.txt
+          echo "old release id $(cat work/old_id), author $(jq -r .author.login work/old.json), assets $(wc -l < work/names_before.txt)"
+          if [ ! -s work/names_before.txt ]; then
+            echo "::error::$TAG has no assets - nothing to carry over, stopping to be safe."; exit 1
+          fi
+
+      - name: Download every asset and record sha256 (before)
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$REPO" --dir work/before
+          ( cd work/before && ls -1 | LC_ALL=C sort ) > work/names_downloaded.txt
+          diff -u work/names_before.txt work/names_downloaded.txt
+          ( cd work/before && sha256sum -- * | LC_ALL=C sort -k2 ) | tee work/sha_before.txt
+
+      - name: Create the new release as a draft (route A, or route B if the tag is refused)
+        run: |
+          set -euo pipefail
+          # title and notes go straight from the old release JSON into the request JSON (no shell quoting)
+          jq '{tag_name:.tag_name, name:.name, body:.body, prerelease:.prerelease, draft:true}' work/old.json > work/new_req.json
+          if gh api -X POST "repos/$REPO/releases" --input work/new_req.json > work/new.json 2> work/new_err.txt; then
+            echo A > work/route
+            echo "route A: draft created next to the old release"
+          else
+            echo "draft with the same tag was refused:"; cat work/new_err.txt || true
+            echo B > work/route
+            echo "route B: deleting the old release first (the tag stays)"
+            gh api -X DELETE "repos/$REPO/releases/$(cat work/old_id)"
+            git ls-remote --exit-code "https://github.com/$REPO.git" "refs/tags/$TAG" > /dev/null \
+              || echo "::warning::tag $TAG not seen after the delete - continuing so the release comes back"
+            for try in 1 2 3 4 5; do
+              if gh api -X POST "repos/$REPO/releases" --input work/new_req.json > work/new.json; then break; fi
+              [ "$try" = 5 ] && { echo "::error::old release deleted but the new one could not be created - rebuild from the rescue artifact"; exit 1; }
+              sleep 10
+            done
+          fi
+          jq -r .id work/new.json > work/new_id
+          echo "new draft id $(cat work/new_id)"
+
+      - name: Upload the assets to the draft
+        run: |
+          set -euo pipefail
+          NEW_ID="$(cat work/new_id)"
+          while IFS= read -r name; do
+            enc="$(jq -rn --arg n "$name" '$n|@uri')"
+            ok=0
+            for try in 1 2 3; do
+              if curl --fail-with-body -sS -X POST \
+                   -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                   -H "Content-Type: application/octet-stream" \
+                   --data-binary @"work/before/$name" \
+                   "https://uploads.github.com/repos/$REPO/releases/$NEW_ID/assets?name=$enc" > work/up.json; then
+                ok=1; echo "uploaded $name ($(jq -r .size work/up.json) bytes)"; break
+              fi
+              echo "upload of $name failed (try $try)"; cat work/up.json || true
+              # a half-uploaded asset blocks the retry - remove it if it is there
+              aid="$(gh api "repos/$REPO/releases/$NEW_ID/assets?per_page=100" --jq ".[] | select(.name==\"$name\") | .id" || true)"
+              if [ -n "$aid" ]; then gh api -X DELETE "repos/$REPO/releases/assets/$aid" || true; fi
+              sleep 5
+            done
+            [ "$ok" = 1 ] || { echo "::error::could not upload $name"; exit 1; }
+          done < work/names_before.txt
+          # names, count and sizes on the draft must match what was downloaded
+          gh api "repos/$REPO/releases/$NEW_ID/assets?per_page=100" --jq '.[] | select(.state=="uploaded") | "\(.name)\t\(.size)"' | LC_ALL=C sort > work/draft_assets.txt
+          ( cd work/before && for f in *; do printf '%s\t%s\n' "$f" "$(stat -c %s -- "$f")"; done | LC_ALL=C sort ) > work/local_assets.txt
+          diff -u work/local_assets.txt work/draft_assets.txt
+
+      - name: Swap - remove the old release (route A) and publish the new one
+        run: |
+          set -euo pipefail
+          NEW_ID="$(cat work/new_id)"
+          if [ "$(cat work/route)" = A ]; then
+            gh api -X DELETE "repos/$REPO/releases/$(cat work/old_id)"
+            git ls-remote --exit-code "https://github.com/$REPO.git" "refs/tags/$TAG" > /dev/null \
+              || echo "::warning::tag $TAG not seen after the delete - continuing so the release comes back"
+          fi
+          jq -n --arg latest "$MAKE_LATEST" '{draft:false, make_latest:$latest}' > work/publish.json
+          # the old release may already be gone here, so try the publish a few times before giving up
+          for try in 1 2 3 4 5; do
+            if gh api -X PATCH "repos/$REPO/releases/$NEW_ID" --input work/publish.json \
+                 --jq '"published: \(.html_url)  author=\(.author.login)  tag=\(.tag_name)"'; then break; fi
+            [ "$try" = 5 ] && { echo "::error::publish failed - draft $NEW_ID holds every asset, publish it by hand"; exit 1; }
+            sleep 10
+          done
+
+      - name: Verify - same asset names, same count, same sha256 (after)
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/releases/tags/$TAG" > work/final.json
+          [ "$(jq -r .id work/final.json)" = "$(cat work/new_id)" ] || { echo "::error::the tag does not resolve to the new release"; exit 1; }
+          jq -r '.assets[].name' work/final.json | LC_ALL=C sort > work/names_after.txt
+          echo "assets before: $(wc -l < work/names_before.txt)   after: $(wc -l < work/names_after.txt)"
+          diff -u work/names_before.txt work/names_after.txt
+          # title, notes and prerelease flag must be unchanged
+          [ "$(jq -c '[.name,.body,.prerelease]' work/old.json)" = "$(jq -c '[.name,.body,.prerelease]' work/final.json)" ] \
+            || { echo "::error::title, notes or prerelease flag changed"; exit 1; }
+          [ "$(jq -r .draft work/final.json)" = "false" ] || { echo "::error::new release is still a draft"; exit 1; }
+          gh release download "$TAG" --repo "$REPO" --dir work/after
+          ( cd work/after && sha256sum -- * | LC_ALL=C sort -k2 ) | tee work/sha_after.txt
+          diff -u work/sha_before.txt work/sha_after.txt
+          {
+            echo "### Republished \`$TAG\` (route $(cat work/route))"
+            echo "- author: $(jq -r .author.login work/old.json) -> $(jq -r .author.login work/final.json)"
+            echo "- assets: $(wc -l < work/names_after.txt), names and sha256 identical"
+            echo "- latest: $MAKE_LATEST"
+            echo '```'; cat work/sha_after.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # If anything failed, keep the downloaded files and notes so the release can be rebuilt by hand.
+      - name: Keep the downloaded assets when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ inputs.tag }}-rescue
+          path: |
+            work/before
+            work/title.txt
+            work/body.md
+            work/old.json
+            work/sha_before.txt
+          retention-days: 14
+          if-no-files-found: ignore
