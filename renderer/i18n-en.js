@@ -819,6 +819,7 @@
     'PitwAll은 개인이 만든 프로그램이에요. Anthropic · OpenAI · Google · Higgsfield 등 여기에 보이는 서비스 회사들과 관련이 없고, 그 회사들이 만들거나 보증한 프로그램이 아니에요.': 'PitwAll is an independent app made by one person. It isn\'t affiliated with, made by or endorsed by Anthropic, OpenAI, Google, Higgsfield or any other platform shown here.',
     '각 계정은 그 서비스의 이용약관을 따라요. 쓰는 방식이 약관에 맞는지는 직접 확인해 주세요.': 'Each account is subject to that platform\'s terms. Please check that the way you use it fits those terms.',
     '프로그램은 있는 그대로 제공돼요. 사용하면서 생긴 문제나 손해에 대해서는 만든 사람이 책임을 지기 어려운 점 양해 부탁드려요.': 'The app is provided as is. The developer can\'t take responsibility for problems or losses that come from using it.',
+    'PitwAll은 Apache License 2.0을 따르는 오픈소스예요. 소스와 라이선스 전문은 github.com/Ky-film/pitwall 에서 볼 수 있어요.': 'PitwAll is open source under the Apache License 2.0. The source code and full license text are at github.com/Ky-film/pitwall.',
     '설정 초기화 · 사이트 권한 · 기록 · 환경 점검': 'Reset settings · Site permissions · Logs · Environment check',
     '이전 설정으로 되돌리기': 'Restore previous settings',
     '사이트 권한': 'Site permissions',

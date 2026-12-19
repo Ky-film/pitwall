@@ -36,7 +36,9 @@
       "src/**",
       "renderer/**",
       "assets/**",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "NOTICE"
     ],
     "win": {
       "target": [
