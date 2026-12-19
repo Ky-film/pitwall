@@ -7,7 +7,7 @@
 <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555">
 </p>
 
-<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="340" alt="Download the latest version" src="https://img.shields.io/badge/Download-latest%20version-2f81f7?style=for-the-badge"></a></p>
+<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="240" alt="Download the latest version" src="https://img.shields.io/badge/Download-latest%20version-2f81f7?style=for-the-badge"></a></p>
 <p align="center">Windows · macOS (Apple Silicon) · <a href="README.ko.md">한국어</a></p>
 
 ---
