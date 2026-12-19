@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 허브</title>
+<meta name="robots" content="noindex">
+<!-- 홈 화면에 추가하면 앱처럼(주소창 없이) 뜨게 (12-11 요청 "앱같지가 않은데") -->
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI 허브">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/*
+ * AI 허브 — 보기 전용 웹앱 (2026-12-11)
+ * PC의 AI 허브 앱이 온라인 저장소(Supabase)에 올린 숫자를 읽어, 앱과 같은 판을 보여 준다.
+ *  - 로그인 없음. 대신 '연결 코드'(저장소 주소·공개 키·읽기 토큰)가 있어야 숫자가 보인다(이 브라우저에만 저장).
+ *  - 여러 PC(데스크톱·노트북·맥북)가 올린 판을 계정별로 합쳐, 가장 최근에 읽은 값을 쓴다.
+ *  - 방 링크는 이 브라우저의 claude.ai로 열린다(그 계정으로 로그인돼 있어야 함).
+ */
+:root{--bg:#121212;--col:#1a1a1a;--line:#262626;--track:#2a2a2a;--text:#ededed;--t2:#a3a3a3;--t3:#6b6b6b;
+--low:#5dcaa5;--mid:#efa94a;--high:#f06a5f;--accent:#8ab4ff;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:13px/1.5 'Pretendard Variable',Pretendard,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;flex-wrap:wrap}
+.brand{font-weight:650;font-size:15px}
+.upd{color:var(--t3);font-size:12px;font-variant-numeric:tabular-nums}
+.upd.stale{color:var(--mid)}
+.bar .sp{flex:1}
+.btn{background:#242424;border:0;border-radius:8px;padding:6px 11px;cursor:pointer;min-height:32px}
+.btn:hover{background:#2e2e2e}
+.btn.accent{background:#24365a;color:#cfe0ff;font-weight:600}.btn.accent:hover{background:#2c4270}
+.seg{display:inline-flex;background:#1e1e1e;border-radius:9px;padding:2px;gap:2px}
+.seg-b{background:none;border:0;border-radius:7px;padding:5px 10px;min-height:28px;cursor:pointer;color:var(--t2);font-size:12px}
+.seg-b[aria-pressed="true"]{background:#2e2e2e;color:var(--text);font-weight:600}
+@media(max-width:600px){.bar{gap:8px}.bar .sp{flex-basis:100%;height:0;order:3}.seg{order:4}#install{order:5}#reload,#logout{order:6}}
+</style>
+<header class="bar">
+  <span class="brand" id="brand">AI 허브</span>
+  <span id="upd" class="upd">불러오는 중…</span>
+  <span class="sp"></span>
+  <!-- 보기 고르기(12-15 00:58 경일 "한번에 뜨는 창이랑 스크롤로 넘겨가면서 한화면에 한계정 나오는거랑 선택하게") -->
+  <span class="seg" role="group" aria-label="보기">
+    <button type="button" class="seg-b" data-view="all" aria-pressed="true">모두</button>
+    <button type="button" class="seg-b" data-view="one" aria-pressed="false">한 계정씩</button>
+  </span>
+  <!-- 앱처럼 저장(12-15 00:58 경일 "폰은 앱처럼 저장하는 방법 만들어") — 이미 앱으로 열렸으면 숨김 -->
+  <button id="install" class="btn accent" type="button" hidden>앱으로 저장</button>
+  <button id="reload" class="btn" type="button">새로고침</button>
+  <button id="logout" class="btn" type="button" title="이 브라우저에 저장된 연결 코드 지우기">연결 끊기</button>
+</header>
+
+<style>
+.gate{max-width:420px;margin:12vh auto;padding:24px;background:var(--col);border:1px solid var(--line);border-radius:16px}
+.gate h1{font-size:20px;margin:0 0 6px}
+.gate p{color:var(--t2);margin:0 0 14px}
+.gate input{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #333;background:#222;color:var(--text)}
+.gate .err{color:var(--high);font-size:12px;min-height:18px;margin-top:6px}
+.gate .btn{margin-top:8px;width:100%;min-height:44px;background:#2b3a55}
+</style>
+<section id="gate" class="gate" hidden>
+  <h1>연결 코드를 넣어 주세요</h1>
+  <p>PC의 AI 허브 앱 → 설정 → '폰·웹'에 보이는 연결 코드(알파벳 하나 + 숫자 12개)를 넣어 주세요. 한 번 넣으면 이 브라우저가 기억해요. 웹앱 주소만으로는 누구도 볼 수 없어요.</p>
+  <form id="gate-form">
+    <input id="gate-token" autocomplete="off" spellcheck="false" placeholder="예: K-3829-1047-5563" autocapitalize="characters" inputmode="text">
+    <div id="gate-err" class="err"></div>
+    <button class="btn" type="submit">보기</button>
+  </form>
+</section>
+
+<style>
+.board{display:flex;gap:10px;padding:0 16px 16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;align-items:flex-start;-webkit-overflow-scrolling:touch}
+.board::after{content:'';flex:0 0 6px}
+/* 칸: 앱과 같은 모양. 넓은 화면에선 232~420px로 늘고, 폰에선 화면의 84%(옆 칸이 살짝 보여 넘길 수 있음을 알게) */
+.col{flex:1 0 232px;max-width:420px;scroll-snap-align:start;background:var(--col);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:600px){.col{flex:0 0 min(84vw,340px)}.bar{padding-left:16px}}
+.head{display:flex;gap:6px;align-items:flex-start}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--low);margin-top:7px;flex:0 0 7px}
+.dot.auth{background:var(--mid)}.dot.error{background:var(--high)}
+.name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--t3);margin-top:3px;white-space:nowrap}
+.plan{font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;background:#262626;color:var(--t2)}
+.plan.Ultra{background:#2b2540;color:#b9adf5}.plan.Max{background:#1f2c3d;color:#8ab4ff}.plan.Pro{background:#1f3329;color:#7fd6b0}.plan.Team{background:#3a2c1c;color:#f0bd7a}
+.meter{min-height:92px}
+.ml{font-size:11.5px;font-weight:600;color:var(--t2)}
+.mn{font-size:26px;font-weight:650;letter-spacing:-.03em;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.mn small{font-size:13px;font-weight:500;color:var(--t2)}
+.mn.none{font-size:14px;font-weight:500;color:var(--t3);padding:7px 0 5px}
+.track{height:4px;border-radius:2px;background:var(--track);margin-top:6px;overflow:hidden}
+.fill{height:100%;border-radius:2px}.fill.low{background:var(--low)}.fill.mid{background:var(--mid)}.fill.high{background:var(--high)}
+.rs{font-size:11px;color:var(--t2);margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}.rs .rel{color:var(--t3)}
+.subl{font-size:11px;color:var(--t2);white-space:nowrap}.subl .k{color:var(--t3)}
+.blk{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:5px}
+.bh{font-size:11.5px;font-weight:600;color:var(--t2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.badge{font-size:10px;padding:0 6px;border-radius:5px;background:#1f3329;color:var(--low)}.badge.unread{background:#1f2c3d;color:var(--accent)}
+.kv{display:flex;gap:6px;align-items:baseline;font-size:12px;white-space:nowrap}
+.kv .k{color:var(--t3);font-size:11px;width:66px;flex:0 0 66px}.kv .v{font-weight:600;font-variant-numeric:tabular-nums}.kv .v.neg{color:var(--high)}.kv .v.live{color:var(--accent)}
+.kv .x{color:var(--t3);font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:11px;color:var(--t3)}
+.sess{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;text-decoration:none;color:var(--text);min-height:24px}
+.sess:hover .st{text-decoration:underline}
+.sd{width:7px;height:7px;border-radius:50%;flex:0 0 7px;border:1.5px solid var(--t3)}
+.sess.running .sd{background:var(--low);border-color:var(--low)}
+.sess.unread .sd{background:var(--accent);border-color:var(--accent)}.sess.unread .st{font-weight:600}
+.st{flex:1;overflow:hidden;text-overflow:ellipsis}.sess.stopped .st{color:var(--t2)}
+.kind{font-size:10px;padding:0 5px;border-radius:4px;line-height:15px;flex:0 0 auto}
+.kind.chat{background:#2b2540;color:#b9adf5}.kind.pc{background:#1f2c3d;color:#8ab4ff}.kind.code{background:#1f3329;color:#7fd6b0}
+.sk{color:var(--t3);font-size:10.5px;flex:0 0 auto}.sess.unread .sk{color:var(--accent)}
+.more{background:none;border:0;padding:2px 0;color:var(--t2);cursor:pointer;font-size:11px;align-self:flex-start}
+.empty{color:var(--t3);padding:30px 16px}
+.foot{color:var(--t3);font-size:11px;padding:0 16px 20px}
+</style>
+<style>
+/* 보기 '모두': 줄바꿈해 한 번에(폰에선 위아래로 이어짐) */
+.board.v-all{flex-wrap:wrap;overflow-x:visible;scroll-snap-type:none}
+.board.v-all .col{flex:1 1 260px;max-width:none}
+@media(max-width:600px){.board.v-all .col{flex:1 1 100%}}
+/* 보기 '한 계정씩': 한 화면에 한 칸, 옆으로 넘김 */
+.board.v-one{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px}
+.board.v-one .col{flex:0 0 calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:560px;scroll-snap-align:center}
+@media(min-width:620px){.board.v-one{justify-content:flex-start}.board.v-one .col{flex-basis:560px}}
+.dots{display:flex;justify-content:center;gap:7px;padding:2px 0 10px}
+.dots[hidden]{display:none}
+.dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#3a3a3a;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--accent);width:18px;border-radius:4px}
+/* 앱으로 저장 안내(아이폰 — 설치 창이 없어 방법을 보여 줌) */
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:#1c1c1c;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+.sheet[hidden]{display:none}
+.sheet h2{font-size:16px;margin:0 0 10px}
+.sheet ol{margin:0 0 14px;padding-left:20px;color:var(--t2);font-size:14px;line-height:1.7}
+.sheet ol b{color:var(--text)}
+.sheet .btn{width:100%;min-height:42px}
+.sheet-seg{margin:0 0 12px}
+.sheet .why{color:var(--t2);font-size:14px;line-height:1.6;margin:0 0 12px}
+.br-list{display:grid;gap:6px;margin:0 0 10px}
+.br-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#242424;border:1px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:15px}
+.br-opt[aria-pressed="true"]{border-color:var(--accent);background:#24365a}
+.br-opt .used{margin-left:auto;font-size:12px;color:var(--mid)}
+.sheet .warn{background:#3a2c1c;color:#f0bd7a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55;margin:0 0 10px}
+.sheet .warn[hidden]{display:none}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}.row2 .btn[hidden]{display:none}
+.brchip{margin-left:auto;align-self:center;background:#242424;border:0;border-radius:7px;padding:3px 8px;font-size:11px;color:var(--t2);cursor:pointer;white-space:nowrap}
+.sess.nolink{cursor:default}
+.sheet ol[hidden]{display:none}
+</style>
+<nav id="dots" class="dots" hidden aria-label="계정 넘기기"></nav>
+<main id="board" class="board v-all" aria-live="polite"></main>
+<!-- 계정마다 세션을 열 브라우저(12-15 01:10 경일 "처음에 계정넣을때 세션에 사용할 브라우저 지정하게 할수있나. 이유 안내해주고 . /
+     다른계정에 사용중인 브라우저면 , 인식해서 … 그쪽 로그인은 풀릴거라고,. 이게싫으면 다른브라우저 사용하라고") — 이 기기에만 기억 -->
+<section id="br-sheet" class="sheet" hidden role="dialog" aria-labelledby="br-title">
+  <h2 id="br-title">세션을 열 브라우저</h2>
+  <p class="why">브라우저 하나에는 Claude 계정이 하나만 로그인돼요. 계정마다 다른 브라우저를 정해 두면, 세션을 눌렀을 때 그 계정으로 로그인된 브라우저에서 바로 열려요. 고른 브라우저에서 이 계정으로 한 번 로그인해 두세요.</p>
+  <div id="br-list" class="br-list"></div>
+  <p id="br-warn" class="warn" hidden></p>
+  <div class="row2"><button id="br-ok" class="btn accent" type="button" hidden>그래도 이 브라우저로</button><button id="br-close" class="btn" type="button">나중에</button></div>
+</section>
+<section id="ios-sheet" class="sheet" hidden role="dialog" aria-label="앱으로 저장">
+  <h2>홈 화면에 앱으로 저장</h2>
+  <!-- 기기에 맞는 쪽을 먼저 펼침(아이폰 / 갤럭시·안드로이드) — 12-15 01:00 경일 "갤럭시용도 안내 넣고" -->
+  <div class="seg sheet-seg" role="group" aria-label="기기">
+    <button type="button" class="seg-b" data-os="ios" aria-pressed="true">아이폰</button>
+    <button type="button" class="seg-b" data-os="android" aria-pressed="false">갤럭시</button>
+  </div>
+  <ol data-os="ios">
+    <li>Safari 아래(또는 위)의 <b>공유</b> 단추(네모에 위쪽 화살표)를 눌러요.</li>
+    <li>목록에서 <b>홈 화면에 추가</b>를 눌러요.</li>
+    <li>오른쪽 위 <b>추가</b>를 누르면 홈 화면에 'AI 허브' 아이콘이 생겨요.</li>
+  </ol>
+  <ol data-os="android" hidden>
+    <li><b>크롬</b>: 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>) → <b>설치</b>.</li>
+    <li><b>삼성 인터넷</b>: 아래 <b>≡</b> 메뉴 → <b>현재 페이지 추가</b> → <b>홈 화면</b>.</li>
+    <li>홈 화면의 'AI 허브' 아이콘으로 열면 주소창 없이 앱처럼 열려요.</li>
+  </ol>
+  <button id="ios-close" class="btn" type="button">닫기</button>
+</section>
+<p id="foot" class="foot"></p>
+
+<script>
+{
+  // ── 저장소 연결 ──
+  // 0.6.0: 연결 코드는 두 가지
+  //  ① 짧은 코드 = 알파벳 1 + 숫자 12(예 K-3829-1047-5563, 대소문자·줄표·띄어쓰기 상관없음) → 기본 저장소(아래 주소·공개 키)에서 그 칸만 읽음
+  //  ② 긴 코드 = base64(JSON {u: 저장소 주소, k: 공개 키, t: 읽기 열쇠}) → 내 저장소를 쓰는 사람·옛 코드
+  // 아래 둘은 '공개 키'(누구나 봐도 되는 키)라 페이지에 둔다. 숫자를 읽으려면 반드시 연결 코드가 있어야 한다.
+  const DEFAULT_URL = "https://jpseslzbbblomhtmjpty.supabase.co";
+  const DEFAULT_KEY = "sb_publishable_RWPSBZpFt3N1E3jqllPJBQ_RvxSQwPn";
+  const LS = 'aihub.conn';
+  const decode = (code) => {
+    const raw = String(code || '').trim();
+    const short = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (/^[A-Z][0-9]{12}$/.test(short)) return { u: DEFAULT_URL, k: DEFAULT_KEY, t: short };
+    try { const o = JSON.parse(decodeURIComponent(escape(atob(raw)))); return (o && o.u && o.k && o.t) ? o : null; } catch { return null; }
+  };
+  const REFRESH_MS = 20000;
+
+  const $ = (s) => document.querySelector(s);
+  const DAYS = ['일','월','화','수','목','금','토'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtDate = (ms) => { const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()}(${DAYS[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const left = (ms) => { const m = Math.floor((ms - Date.now())/60000); if (m <= 1) return '곧'; const d = Math.floor(m/1440), h = Math.floor(m%1440/60), mm = m%60; return d ? `${d}일 ${h}시간 뒤` : h ? `${h}시간 ${mm}분 뒤` : `${mm}분 뒤`; };
+  const ago = (ms) => { if (!ms) return ''; const m = Math.max(0, Math.floor((Date.now()-ms)/60000)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m/60)}시간 전` : `${Math.floor(m/1440)}일 전`; };
+  const money = (c) => c == null ? '–' : `${c < 0 ? '-' : ''}$${Math.abs(c/100).toFixed(2)}`;
+  const lvl = (p) => p >= 80 ? 'high' : p >= 50 ? 'mid' : 'low';
+  const KIND = { chat: '코워크', pc: '코드·PC', code: '코드·클라우드' };
+  const PLAN = { Ultra: '울트라', Max: '맥스', Pro: '프로', Team: '팀', Enterprise: '엔터프라이즈', Free: '무료' };
+  // 바깥에서 온 글자는 늘 textContent로 넣는다
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  let conn = null;
+  try { conn = decode(localStorage.getItem(LS) || ''); } catch {}
+  // 12-15 01:11 경일 "주소에 코드 안뜨게" — 주소에 코드를 싣는 길(#c=코드)은 없앰. 옛 링크로 들어오면 코드는 쓰지 않고 주소에서 지움
+  if (/(?:^#|&)c=/.test(location.hash)) history.replaceState(null, '', location.pathname);
+
+  const expanded = new Set();
+  let last = null;
+
+  async function load() {
+    if (!conn) { showGate(); return; }
+    try {
+      const r = await fetch(`${conn.u}/rest/v1/rpc/get_usage`, { method: 'POST', headers: { apikey: conn.k, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: conn.t }) });
+      if (r.status === 401 || r.status === 403 || r.status === 400) { const j = await r.json().catch(()=>({})); if (/forbidden|Invalid API key/i.test(j.message||'')) {
+        // 코드가 틀렸거나 PC 허브에서 '코드 새로 만들기'로 바뀐 경우 — 저장된 코드를 지우고 다시 넣게
+        try { localStorage.removeItem(LS); } catch {} conn = null;
+        showGate('연결 코드가 바뀌었거나 맞지 않아요. PC 허브 설정 › 폰·웹의 새 코드를 넣어 주세요.'); return; } }
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      last = await r.json();
+      $('#gate').hidden = true;
+      render();
+    } catch (e) {
+      $('#upd').textContent = `불러오기 실패 (${e.message}) — 20초 뒤 다시`;
+      $('#upd').className = 'upd stale';
+    }
+  }
+
+  function showGate(msg) {
+    $('#gate').hidden = false; $('#board').replaceChildren(); $('#gate-err').textContent = msg || '';
+    $('#upd').textContent = '';
+  }
+
+  /** 여러 PC의 판을 계정별로 합친다: 같은 계정(key)이면 가장 최근에 읽은(fetchedAt) 값 */
+  function mergeBoards(data) {
+    let boards = (data.boards && data.boards.length) ? data.boards : (data.payload ? [{ source: 'main', updated_at: data.updated_at, payload: data.payload }] : []);
+    // 옛 판(0.4까지, 계정 열쇠 없음)이 남아 있으면 같은 계정이 두 번 나온다(12-11 사용자 화면: 경일·경일B가 두 번씩).
+    // → 열쇠가 있는 새 판이 하나라도 있으면 열쇠 없는 옛 판은 버린다. 7일 넘게 안 올라온 판도 버린다.
+    const hasKey = (b) => ((b.payload && b.payload.accounts) || []).some(a => a.key);
+    if (boards.some(hasKey)) boards = boards.filter(hasKey);
+    const weekAgo = Date.now() - 7 * 86400000;
+    if (boards.some(b => Date.parse(b.updated_at) > weekAgo)) boards = boards.filter(b => Date.parse(b.updated_at) > weekAgo);
+    const byKey = new Map(); const order = [];
+    for (const b of boards) {
+      ((b.payload && b.payload.accounts) || []).forEach((a, i) => {
+        // 계정 열쇠: 새 판(v2)은 조직 id(key). 옛 판엔 없어서 'PC:순서'로 — 이름이 같은 두 계정이 합쳐지지 않게
+        const k = a.key || `${b.source}:${i}`;
+        const prev = byKey.get(k);
+        if (!prev) order.push(k);
+        if (!prev || (a.fetchedAt || 0) > (prev.fetchedAt || 0)) byKey.set(k, { ...a, _src: b.source, _srcAt: Date.parse(b.updated_at), _k: k });
+      });
+    }
+    return { accounts: order.map(k => byKey.get(k)), boards };
+  }
+
+  function render() {
+    const { accounts, boards } = mergeBoards(last);
+    const newest = boards.reduce((mx, b) => Math.max(mx, Date.parse(b.updated_at) || 0), 0);
+    // 0.6.0: PC 앱에서 정한 이름(예: '경일 AI 허브')을 가장 최근 판에서 가져온다 — 사람마다 자기 이름
+    const named = boards.find(b => b.payload && b.payload.appName);
+    const nm = (named && named.payload.appName) || 'AI 허브';
+    $('#brand').textContent = nm; document.title = nm;
+    const stale = Date.now() - newest > 10 * 60000;
+    const upd = $('#upd');
+    upd.textContent = newest ? `${hhmm(newest)} 갱신 · ${boards.map(b => b.source).join(', ')}${stale ? ' · PC 앱이 꺼져 있나요?' : ''}` : '아직 올라온 판이 없어요';
+    upd.className = 'upd' + (stale ? ' stale' : '');
+    const board = $('#board');
+    shownAccounts = accounts;
+    const keepI = view === 'one' ? curIndex() : 0;   // 20초마다 다시 그려도 보던 계정에 머묾
+    board.replaceChildren(...(accounts.length ? accounts.map(column) : [el('p', 'empty', 'PC의 AI 허브에서 계정을 추가하면 여기에 보여요.')]));
+    if (view === 'one' && keepI) { const c = board.children[keepI]; if (c) board.scrollLeft = c.offsetLeft - board.firstElementChild.offsetLeft; }
+    applyView();
+    setTimeout(askNext, 300);
+    $('#foot').textContent = OS === 'pc'
+      ? '보기 전용 · 20초마다 새로 읽음 · 세션은 이 브라우저의 claude.ai로 열려요(그 계정으로 로그인돼 있어야 함). PC에서는 허브 프로그램에서 열면 계정이 섞이지 않아요.'
+      : '보기 전용 · 20초마다 새로 읽음 · 세션은 계정마다 고른 브라우저로 열려요(칸 위 \'열기\'에서 바꿈).';
+  }
+
+  function meter(label, c) {
+    const box = el('div', 'meter'); box.append(el('div', 'ml', label));
+    if (!c || c.state === 'unknown') { box.append(el('div', 'mn none', '정보 없음'), el('div', 'track')); return box; }
+    if (c.state === 'none') { box.append(el('div', 'mn none', '한도 없음')); return box; }
+    if (c.state === 'idle') { const n = el('div', 'mn', '0'); n.append(el('small', null, '%')); box.append(n, el('div', 'track'), el('div', 'rs', '쓰기 시작하면 5시간 창이 열려요')); return box; }
+    const p = Math.round(c.percent); const n = el('div', 'mn', String(p)); n.append(el('small', null, '%'));
+    const tr = el('div', 'track'); const f = el('div', `fill ${lvl(p)}`); f.style.width = `${Math.max(p, p ? 2 : 0)}%`; tr.append(f);
+    box.append(n, tr);
+    if (c.resetsAt) { const r = el('div', 'rs', `${fmtDate(c.resetsAt)} 리셋 · `); r.append(el('span', 'rel', left(c.resetsAt))); box.append(r); }
+    return box;
+  }
+
+  /** 듀엣 크레딧: 앱과 같이 '추가 API' 덩어리 크기 — 남음 / 씀(리셋) / 전체(행사 끝) */
+  function duetBlock(d) {
+    const usd = (v, c = true) => `$${Number(v).toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 })}`;
+    const day = (ms) => { const t = new Date(ms); return `${t.getMonth()+1}/${t.getDate()}(${DAYS[t.getDay()]})`; };
+    const kv = (k, v, x, cls) => { const r = el('div', 'kv'); r.append(el('span', 'k', k), el('span', cls ? 'v ' + cls : 'v', v)); if (x) r.append(el('span', 'x', x)); return r; };   // cls: 'live'(쓰는 중) · 'neg'(넘겨 씀)
+    const b = el('section', 'blk'); b.append(el('div', 'bh', '듀엣 크레딧 (이번 주)'));
+    if (d.remaining == null) { b.append(el('div', 'note', '있음')); return b; }
+    b.append(kv('남음', usd(d.remaining), d.limit ? `/ ${usd(d.limit, false)}` : null));
+    if (d.used != null) b.append(kv('씀', usd(d.used), d.resetsAt ? `${day(d.resetsAt)} 리셋` : null));
+    if (d.totalLimit) b.append(kv('전체', `${usd(d.totalUsed || 0, false)} / ${usd(d.totalLimit, false)}`, d.endsAt ? `${day(d.endsAt)}까지` : null));
+    return b;
+  }
+
+  function column(a) {
+    const col = el('section', 'col');
+    const head = el('div', 'head'); head.append(el('span', `dot ${a.status || ''}`));
+    const t = el('div'); t.append(el('div', 'name', a.name || '계정'));
+    const sub = el('div', 'sub'); if (a.plan) sub.append(el('span', `plan ${a.plan}`, a.planLabel || PLAN[a.plan] || a.plan));
+    sub.append(el('span', null, `${a._src} · ${ago(a.fetchedAt)}`)); t.append(sub); head.append(t);
+    if (OS !== 'pc' && (a.service || 'claude') === 'claude') {   // 세션을 열 브라우저(폰) — 눌러 바꿈
+      const chip = el('button', 'brchip', `열기: ${(brOf(a._k) || { label: '정하기' }).label}`); chip.type = 'button'; chip.onclick = () => chooseBrowser(a); head.append(chip);
+    }
+    col.append(head);
+    if (a.status === 'auth') col.append(el('div', 'note', `${a._src}에서 로그인이 풀렸어요`));
+    col.append(meter('5시간', a.session), meter('주간 · 모든 모델', a.weekly), meter('주간 · Fable', a.fable));
+    const s = a.subscription;
+    if (s && (s.endsAt || s.nextChargeAt)) { const w = s.endsAt || s.nextChargeAt; const l = el('div', 'subl'); l.append(el('span', 'k', s.endsAt ? '구독 끝남 ' : '다음 결제 '), `${fmtDate(w).replace(/ \d+:\d+$/, '')} · ${left(w)}`); col.append(l); }
+    if (a.duet) col.append(duetBlock(a.duet));   // 듀엣 행사 크레딧(있는 계정만) — 추가 API 바로 위
+    if (a.api && a.api.monthCents !== undefined) {
+      const b = el('section', 'blk'); b.append(el('div', 'bh', '추가 API (구독 사용량 별도)'));
+      const kv = (k, v, x, cls) => { const r = el('div', 'kv'); r.append(el('span', 'k', k), el('span', 'v' + (cls ? ' ' + cls : ''), v)); if (x) r.append(el('span', 'x', x)); return r; };
+      b.append(kv('이번 달', money(a.api.monthCents)));
+      // 지금 쓰는 크레딧에서 쓴 금액(받은 크레딧 − 잔액) — PC 허브와 같게(12-15 13:37)
+      if (a.api.grant && Number.isFinite(a.api.grant.usedCents)) b.append(kv('이번 주기', money(a.api.grant.usedCents), '/ ' + money(a.api.grant.cents), a.api.grant.usedCents > a.api.grant.cents ? 'neg' : ''));
+      else if (a.api.cycle) b.append(kv('이번 주기', money(a.api.cycleCents), `${new Date(a.api.cycle.start).getMonth()+1}/${new Date(a.api.cycle.start).getDate()}~${new Date(a.api.cycle.end).getMonth()+1}/${new Date(a.api.cycle.end).getDate()}`));
+      // 최근 사용량 줄(PC 허브가 잰 늘어난 금액, 1~4줄) — 12-15 01:24 경일. 옛 판이 올린 콘솔 '최근 N'(recentMinutes)은 늦게 반영돼 안 씀
+      for (const r of (Array.isArray(a.api.recent) ? a.api.recent : [])) {
+        const span = r.mins < 60 ? r.mins + '분' : r.mins / 60 + '시간';
+        b.append(kv(`최근 ${span}`, '+' + money(r.cents), r.cents > 0 ? '쓰는 중' : (!r.full ? `잰 시간 ${r.covered < 60 ? r.covered + '분' : Math.floor(r.covered / 60) + '시간'}` : null), r.cents > 0 ? 'live' : ''));
+      }
+      b.append(kv('크레딧 잔액', money(a.api.balanceCents), null, a.api.balanceCents < 0 ? 'neg' : ''));
+      col.append(b);
+    }
+    if (Array.isArray(a.sessions)) col.append(sessions(a));
+    return col;
+  }
+
+  function sessions(a) {
+    const list = a.sessions; const k = a._k;
+    const run = list.filter(x => x.state === 'running').length;
+    const b = el('section', 'blk'); const h = el('div', 'bh', '세션');
+    if (run) h.append(el('span', 'badge', `${run} 작업 중`));
+    b.append(h);
+    if (!list.length) { b.append(el('div', 'note', '최근에 움직인 세션 없음')); return b; }
+    const open = expanded.has(k);
+    const claude = (a.service || 'claude') === 'claude';
+    for (const x of open ? list : list.slice(0, 5)) {
+      // 링크는 Claude 대화·클라우드 코드 세션만(로컬·다른 서비스 세션은 열 주소가 없음)
+      const linkable = claude && (x.kind === 'chat' || x.kind === 'pc' || x.kind === 'code') && !x.noGo;
+      const href = x.kind === 'chat' ? `https://claude.ai/chat/${encodeURIComponent(x.id)}` : `https://claude.ai/code/${encodeURIComponent(String(x.id).replace(/^cse_/, 'session_'))}`;
+      const r = el(linkable ? 'a' : 'div', `sess ${x.state}${linkable ? '' : ' nolink'}`); r.title = x.title;
+      if (linkable) { const br = brOf(k); r.href = br ? br.open(href) : href; if (!br || br.id === 'default') { r.target = '_blank'; r.rel = 'noopener'; } }
+      r.append(el('span', 'sd'), el('span', 'st', x.title), el('span', `kind ${x.kind}`, KIND[x.kind] || ''), el('span', 'sk', x.state === 'running' ? '작업 중' : x.state === 'unread' ? `새 답변 · ${ago(x.at)}` : ago(x.at)));
+      b.append(r);
+    }
+    if (list.length > 5) { const m = el('button', 'more', open ? '접기' : `+${list.length - 5}개 더보기`); m.type = 'button'; m.onclick = () => { open ? expanded.delete(k) : expanded.add(k); render(); }; b.append(m); }
+    return b;
+  }
+
+  // ── 계정마다 세션을 열 브라우저 — 이 기기(이 브라우저)에만 기억 ──
+  //   아이폰: 브라우저 앱 주소(googlechromes:// · microsoft-edge-https:// · firefox://open-url)로 그 앱을 열어 그 주소로
+  //   안드로이드(갤럭시): intent:// 로 그 브라우저 앱을 골라 엶
+  //   PC: 고르지 않음(허브 프로그램이 계정마다 따로 열어 줌)
+  //   ※ 앱 주소로 여는 방식은 실제 폰에서 직접 보지 못함(12-15) — 안 열리면 '이 브라우저'로
+  const UA = navigator.userAgent;
+  const OS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /android/i.test(UA) ? 'android' : 'pc';
+  const intent = (pkg) => (u) => `intent://${u.replace(/^https:\/\//, '')}#Intent;scheme=https;package=${pkg};end`;
+  const BROWSERS = OS === 'ios' ? [
+    { id: 'default', label: 'Safari(이 브라우저)', open: (u) => u },
+    { id: 'chrome', label: '크롬', open: (u) => u.replace(/^https:/, 'googlechromes:') },
+    { id: 'edge', label: '엣지', open: (u) => `microsoft-edge-${u}` },
+    { id: 'firefox', label: '파이어폭스', open: (u) => `firefox://open-url?url=${encodeURIComponent(u)}` },
+  ] : OS === 'android' ? [
+    { id: 'default', label: '이 브라우저', open: (u) => u },
+    { id: 'chrome', label: '크롬', open: intent('com.android.chrome') },
+    { id: 'samsung', label: '삼성 인터넷', open: intent('com.sec.android.app.sbrowser') },
+    { id: 'edge', label: '엣지', open: intent('com.microsoft.emmx') },
+    { id: 'firefox', label: '파이어폭스', open: intent('org.mozilla.firefox') },
+  ] : [{ id: 'default', label: '이 브라우저', open: (u) => u }];
+  const LSB = 'aihub.browser';
+  let brMap = {};
+  try { brMap = JSON.parse(localStorage.getItem(LSB) || '{}') || {}; } catch {}
+  const saveBr = () => { try { localStorage.setItem(LSB, JSON.stringify(brMap)); } catch {} };
+  const brOf = (k) => BROWSERS.find((b) => b.id === brMap[k]) || null;
+  let shownAccounts = [];   // 마지막으로 그린 계정들(이름·서비스 — 겹침 안내에 씀)
+  const skipped = new Set(); // '나중에'를 누른 계정(이번에 연 동안은 다시 묻지 않음)
+  // 조사 붙이기: 받침이 있으면 앞 글자, 없으면 뒤 글자('은/는' · '이/가' · '으로/로'). 영문·숫자는 읽는 소리로(엘·엠·엔·알, 0·1·3·6·7·8)
+  function josa(w, pair) {
+    const s = String(w || ''); const c = s.charCodeAt(s.length - 1); let jong = 0;
+    if (c >= 0xAC00 && c <= 0xD7A3) jong = (c - 0xAC00) % 28;
+    else if (/[lmnr]$/i.test(s)) jong = /r$/i.test(s) ? 8 : 4;
+    else if (/[013678]$/.test(s)) jong = /[178]$/.test(s) ? 8 : 4;
+    const [a1, a2] = pair.split('/');
+    if (pair === '으로/로') return s + (jong && jong !== 8 ? a1 : a2);
+    return s + (jong ? a1 : a2);
+  }
+  // 고르기 판: 같은 서비스의 다른 계정이 이미 쓰는 브라우저면 '그쪽 로그인이 풀린다'고 알리고 한 번 더 묻는다
+  function chooseBrowser(a) {
+    const sheet = $('#br-sheet'); let pick = brMap[a._k] || null;
+    $('#br-title').textContent = `${a.name || '계정'} — 세션을 열 브라우저`;
+    const userOf = (id) => shownAccounts.find((o) => o._k !== a._k && (o.service || 'claude') === (a.service || 'claude') && brMap[o._k] === id);
+    const draw = () => {
+      $('#br-list').replaceChildren(...BROWSERS.map((b) => {
+        const o = userOf(b.id);
+        const btn = el('button', 'br-opt'); btn.type = 'button'; btn.setAttribute('aria-pressed', String(pick === b.id));
+        btn.append(el('span', null, b.label)); if (o) btn.append(el('span', 'used', `${o.name || '다른 계정'} 사용 중`));
+        btn.onclick = () => {
+          pick = b.id;
+          if (o) { draw(); const w = $('#br-warn'); w.hidden = false; w.textContent = `${josa(b.label, '은/는')} ${josa(o.name || '다른 계정', '이/가')} 쓰고 있어요. 여기서 ${josa(a.name || '이 계정', '으로/로')} 로그인하면 ${o.name || '그 계정'}의 로그인은 풀려요. 싫으면 다른 브라우저를 고르세요.`; $('#br-ok').hidden = false; return; }
+          brMap[a._k] = b.id; saveBr(); sheet.hidden = true; render();
+        };
+        return btn;
+      }));
+    };
+    $('#br-warn').hidden = true; $('#br-ok').hidden = true;
+    $('#br-ok').onclick = () => { if (pick) { brMap[a._k] = pick; saveBr(); } sheet.hidden = true; render(); };
+    $('#br-close').onclick = () => { skipped.add(a._k); sheet.hidden = true; askNext(); };
+    draw(); sheet.hidden = false;
+  }
+  // 아직 브라우저를 안 정한 Claude 계정이 있으면 하나씩 물음(폰에서만, '나중에'는 이번엔 다시 안 물음)
+  function askNext() {
+    if (OS === 'pc' || !$('#br-sheet').hidden || !$('#gate').hidden) return;
+    const a = shownAccounts.find((x) => (x.service || 'claude') === 'claude' && !brMap[x._k] && !skipped.has(x._k));
+    if (a) chooseBrowser(a);
+  }
+
+  // ── 보기 고르기(모두 / 한 계정씩) — 이 브라우저에 기억 ──
+  const LSV = 'aihub.view';
+  let view = 'all';
+  try { view = localStorage.getItem(LSV) === 'one' ? 'one' : 'all'; } catch {}
+  function applyView() {
+    const board = $('#board');
+    board.classList.toggle('v-all', view === 'all'); board.classList.toggle('v-one', view === 'one');
+    document.querySelectorAll('.seg-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    syncDots();
+  }
+  document.querySelectorAll('.seg-b').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view; try { localStorage.setItem(LSV, view); } catch {}
+    applyView(); $('#board').scrollTo({ left: 0 });
+  }));
+  // 한 계정씩: 아래 점(지금 몇 번째인지) — 점을 누르면 그 계정으로
+  function curIndex() { const b = $('#board'); const w = b.firstElementChild ? b.firstElementChild.getBoundingClientRect().width + 16 : 1; return Math.round(b.scrollLeft / w); }
+  function syncDots() {
+    const dots = $('#dots'); const cols = [...document.querySelectorAll('#board > .col')];
+    dots.hidden = view !== 'one' || cols.length < 2;
+    if (dots.hidden) return;
+    const i = Math.min(curIndex(), cols.length - 1);
+    if (dots.children.length !== cols.length) dots.replaceChildren(...cols.map((c, k) => { const d = el('button'); d.type = 'button'; d.setAttribute('aria-label', `${k + 1}번째 계정`); d.onclick = () => c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return d; }));
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+  }
+  $('#board').addEventListener('scroll', () => { if (view === 'one') syncDots(); }, { passive: true });
+
+  // ── 앱으로 저장 ──
+  //  안드로이드·크롬: 브라우저가 주는 설치 창(beforeinstallprompt)을 단추로 띄움
+  //  아이폰·아이패드(Safari): 설치 창이 없어 '공유 → 홈 화면에 추가' 방법을 아래에서 보여 줌
+  //  이미 앱으로 열렸으면(standalone) 단추를 숨김
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  if (!standalone) {
+    if (ios || /android/i.test(navigator.userAgent)) $('#install').hidden = false;   // 설치 창이 안 오는 브라우저(삼성 인터넷 등)는 안내로
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
+  }
+  window.addEventListener('appinstalled', () => { $('#install').hidden = true; deferred = null; });
+  // 안내 판: 기기에 맞는 쪽(아이폰 / 갤럭시)을 먼저 — 탭으로 바꿔 볼 수 있음
+  const showOs = (os) => {
+    document.querySelectorAll('.sheet-seg .seg-b').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.os === os)));
+    document.querySelectorAll('#ios-sheet ol').forEach((o) => { o.hidden = o.dataset.os !== os; });
+  };
+  document.querySelectorAll('.sheet-seg .seg-b').forEach((b) => b.addEventListener('click', () => showOs(b.dataset.os)));
+  $('#install').addEventListener('click', async () => {
+    if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch {} deferred = null; return; }
+    showOs(ios ? 'ios' : 'android');
+    $('#ios-sheet').hidden = false;
+  });
+  $('#ios-close').addEventListener('click', () => { $('#ios-sheet').hidden = true; });
+
+  $('#gate-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('#gate-token').value.trim();
+    const c = decode(v);
+    if (!c) { $('#gate-err').textContent = '연결 코드가 아니에요. PC 앱 설정의 연결 코드(예: K-3829-1047-5563)를 넣어 주세요.'; return; }
+    conn = c; try { localStorage.setItem(LS, v); } catch {}
+    load();
+  });
+  $('#gate-token').addEventListener('input', () => { $('#gate-err').textContent = ''; });
+  $('#reload').addEventListener('click', load);
+  $('#logout').addEventListener('click', () => { try { localStorage.removeItem(LS); } catch {} conn = null; showGate(); });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+  applyView();
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+</script>
+</body>
+</html>
