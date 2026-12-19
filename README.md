@@ -36,7 +36,7 @@ It runs on Windows and macOS. The interface is in English and Korean. Pick one w
 - [Phone](#phone-and-web)
 - [Install](#install)
 - [When it fits](#when-it-fits)
-- [What leaves your computer](#what-leaves-your-computer)
+- [Privacy](#privacy)
 - [Feedback](#feedback)
 
 <sub>Tip: the ☰ button at the top right of this README opens an outline beside the text.</sub>
@@ -269,7 +269,7 @@ Themes are default and glass, light and dark, plus a monochrome switch. Limits c
 
 ## Phone and web
 
-A read-only page shows the same numbers on your phone. It is off until you turn it on. You connect it with a short code from Settings, and you can add the page to your home screen. Making a new code disconnects every device that used the old one. See "What leaves your computer" before you use it.
+A read-only page shows the same numbers on your phone. It is off until you turn it on. You connect it with a short code from Settings, and you can add the page to your home screen. Making a new code disconnects every device that used the old one. See "Privacy" before you use it.
 
 ![Phone and web settings](docs/img/en/settings-phone.webp)
 
@@ -302,7 +302,7 @@ It probably does not fit if:
 
 <sub>[↑ Back to contents](#contents)</sub>
 
-## What leaves your computer
+## Privacy
 
 - Your logins stay in a separate browser profile per account, on your disk. The app never copies cookie values out of it.
 - The app talks to the platforms you added, and checks GitHub for a new version.
