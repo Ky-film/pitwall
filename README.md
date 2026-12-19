@@ -9,6 +9,7 @@
 
 <p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="290" alt="Download the latest version" src="https://img.shields.io/badge/Download-latest%20version-2f81f7?style=for-the-badge"></a></p>
 <p align="center">Windows · macOS (Apple Silicon) · <a href="README.ko.md">한국어</a></p>
+<p align="center">Tell me what you need or what's broken, and I'll fix it as quickly as I can → <a href="#feedback">Feedback</a></p>
 
 ---
 
@@ -332,7 +333,7 @@ It probably does not fit if:
 
 ## Feedback
 
-Bug reports and feature requests: open an issue here, or use the feedback button in the app's menu bar.
+Feature requests, bug reports and any other feedback are welcome. I'll look at each one and ship fixes as quickly as I can. Open an [issue](../../issues) here, or use the feedback button in the app's menu bar.
 
 <sub>[↑ Back to contents](#contents)</sub>
 

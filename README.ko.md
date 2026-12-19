@@ -9,6 +9,7 @@
 
 <p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img width="290" alt="최신 버전 내려받기" src="https://img.shields.io/badge/%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84-2f81f7?style=for-the-badge"></a></p>
 <p align="center">Windows · macOS(Apple Silicon) · <a href="README.md">English</a></p>
+<p align="center">원하는 기능이나 오류를 알려 주시면 최대한 빨리 반영합니다 → <a href="#피드백">피드백</a></p>
 
 ---
 
@@ -332,7 +333,7 @@ macOS에서는 설치할 때마다 처음 실행할 때 로그인 암호를 두 
 
 ## 피드백
 
-버그나 필요한 기능은 이 저장소의 이슈나 앱 메뉴바의 '의견' 버튼으로 보낼 수 있습니다.
+원하는 기능, 오류, 의견 무엇이든 보내 주세요. 최대한 빨리 확인하고 반영하겠습니다. 이 저장소의 [이슈](../../issues)나 앱 메뉴바의 '의견' 버튼으로 보낼 수 있습니다.
 
 <sub>[↑ 목차로](#목차)</sub>
 
