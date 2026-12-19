@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko" data-look="basic" data-mode="dark" data-platform="win32">
+<head>
+  <meta charset="utf-8">
+  <!-- 바깥 스크립트·주소를 못 쓰게 막는다(화면은 이 폴더의 파일만 씀, 인라인 스크립트 없음) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>PitwAll</title>
+  <!-- 화면 모양(css/ 열한 파일 — 옛 styles.css를 자리별로 나눈 것) 먼저, 테마는 그 뒤 — 꼴별 꾸밈이 부품 규칙을 이기게.
+       CSS는 싣는 차례가 곧 우선순위: 이 차례(01 → 11 → themes)를 바꾸지 않는다. 색 기본값(01-base)은 :where()라 늘 테마가 이긴다 -->
+  <link rel="stylesheet" href="css/01-base.css">        <!-- 바탕 · 색 변수 기본값 · 요소 기본 · 도는 원 · 단추 -->
+  <link rel="stylesheet" href="css/02-bar.css">         <!-- 맨 윗줄(메뉴바) -->
+  <link rel="stylesheet" href="css/03-panes.css">       <!-- 칸 판: 허브 칸 · 방 칸 · 나눔선 · 허브 접기 · 접은 방 목록 -->
+  <link rel="stylesheet" href="css/04-board.css">       <!-- 허브 칸 안: 스크롤 판 · 칸 격자 · 칸 틀 · 칸 머리 · 처음 안내 -->
+  <link rel="stylesheet" href="css/05-card.css">        <!-- 칸 속: 사용량 · 게이지 · 덩어리 · 세션 목록 · 너비별 정보량 · 작은 칸 -->
+  <link rel="stylesheet" href="css/06-card-higgs.css">  <!-- 칸 속: Higgsfield -->
+  <link rel="stylesheet" href="css/07-side-list.css">   <!-- 옆 칸 모드의 계정 줄 목록 -->
+  <link rel="stylesheet" href="css/08-settings.css">    <!-- 설정 판 -->
+  <link rel="stylesheet" href="css/09-menu.css">        <!-- 메뉴 · 보기 조절 판 · 작은 창 · 고르기 글 -->
+  <link rel="stylesheet" href="css/10-float.css">       <!-- 칸만 띄우기(틀 없는 투명 창) -->
+  <link rel="stylesheet" href="css/11-mono.css">        <!-- 흑백 -->
+  <link rel="stylesheet" href="css/12-logo.css">        <!-- PitwAll 글자 로고의 움직임(tools/logo/build.py가 만듦) -->
+  <link rel="stylesheet" href="themes.css">
+</head>
+<body>
+  <!-- 맨 위 줄: 끌어서 창 옮기기. 윈도우는 오른쪽 140px, 맥은 왼쪽 78px이 창 단추 자리 -->
+  <header id="bar">
+    <div class="brand" id="brand">PitwAll</div>
+    <div id="updated"><span id="updated-t"></span><span id="updated-iv" class="iv"></span></div>
+    <div id="bar-running" class="bar-running" hidden></div>
+    <div class="tools">
+      <!-- 버튼 차례(12-16 05:12~05:30 — 시안 S3 나): 쓰임대로 네 묶음, 묶음 사이에 가는 세로선(css/02-bar.css .tool-grp)
+           ① 그때만 보이는 것(세션 전체 접기 · 숨긴 계정 · 업데이트) ② 읽기 · 더하기(새로고침 · 계정 추가) ③ 보기(보기 · 테마 · 항상 위 · 위젯) ④ 앱(의견 · 설정)
+           ①은 셋이 모두 숨어 있으면 묶음째(선까지) 안 보임. 버튼의 id · 동작은 그대로(app-init.js · panes.js가 id로 붙음).
+           아이콘은 글자 대신 선 그림(SVG) — 윈도우 이모지 색이 섞이지 않게 -->
+      <div class="tool-grp when" role="group" aria-label="상황별 버튼">
+        <!-- 세션 전체 접기: 옆에 펴진 세션이 하나라도 있을 때만 보임(panes.js renderPanes) — 닫지 않고 모두 오른쪽 목록으로 접어 칸 격자로 돌아감.
+             자리는 메뉴바 맨 앞(12-16 03:11 → 물어서 '맨 위 메뉴바'로 고름). 세션 수와 상관없이 늘 같은 자리 -->
+        <button id="btn-fold-all" class="icon-btn" hidden title="세션을 닫지 않고 모두 접어 계정 칸 화면으로 돌아가요" aria-label="세션 전체 접기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6"/></svg><span class="btn-label">세션 전체 접기</span>
+        </button>
+        <!-- 숨긴 칸이 있을 때만 보임 (0.6.1) -->
+        <button id="btn-hidden" class="icon-btn hidden-btn" hidden aria-label="숨긴 계정">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.2 3.9"/><path d="M6.6 6.6A17 17 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span id="hidden-n" class="hidden-n"></span><span class="btn-label">숨긴 계정</span>
+        </button>
+        <!-- 새 판이 있을 때만 보임 (12-15 16:10 — src/updater.js). 누르면 업데이트 창 -->
+        <button id="btn-update" class="icon-btn update-btn" hidden aria-label="업데이트">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span id="update-label" class="update-label">업데이트</span>
+        </button>
+      </div>
+      <div class="tool-grp" role="group" aria-label="새로고침 · 계정">
+        <button id="btn-refresh" class="icon-btn" title="지금 새로고침 (F5)" aria-label="새로고침">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="btn-label">새로고침</span>
+        </button>
+        <button id="btn-add" class="icon-btn" title="계정 추가" aria-label="계정 추가">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label" data-i18n="bar|계정 추가">계정 추가</span>
+        </button>
+      </div>
+      <div class="tool-grp" role="group" aria-label="보기">
+        <!-- 보기 조절(칸 크기 · 한 줄 칸 수 · 투명도)은 단추 하나 뒤로 — 12-13 16:57
+             누르면 아래 #view-pop 이 열림. 윗줄에는 이름 · 갱신 시각 · 작업 중 · 단추들만 남김 -->
+        <button id="btn-view" class="icon-btn" title="칸 · 세션 · 투명도 조절" aria-label="보기 조절" aria-haspopup="true" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="13.5" y="4" width="7" height="9" rx="1.5"/></svg><span class="btn-label">보기</span>
+        </button>
+        <!-- 칸 크기 고정 토글 (12-12 03:39) — 켜면 지금 보이는 크기로 고정, 끄면 자동 -->
+        <button id="btn-cardlock" class="icon-btn" title="칸 크기 고정 (Ctrl + 휠로 배율 바꾸기 · Ctrl + 0 자동)" aria-label="칸 크기 고정">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M14 16.5h5M16.5 14v5"/></svg><span class="btn-label" id="cardlock-label">칸 자동</span>
+        </button>
+        <!-- 테마 · 밝기 바꾸기(12-15 17:32) — 누르면 메뉴(app-menu.js openThemeMenu). 설정 › 화면 › 테마와 같은 값 -->
+        <button id="btn-theme" class="icon-btn" title="테마 · 밝기" aria-label="테마 · 밝기" aria-haspopup="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg><span class="btn-label">테마</span>
+        </button>
+        <button id="btn-pin" class="icon-btn" title="모든 창을 항상 위에 둬요. 따로 연 세션 창은 창마다 끄고 켤 수 있어요" aria-label="항상 위에 (모든 창)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3H6l4-3z"/><path d="M12 13v7"/></svg><span class="btn-label">항상 위</span>
+        </button>
+        <!-- 위젯으로 (12-11) -->
+        <button id="btn-widget" class="icon-btn" title="위젯으로 (Ctrl+Shift+W)" aria-label="위젯으로">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z"/><path d="M13 12h5v4h-5z"/><path d="M7 9l4 3"/></svg><span class="btn-label">위젯</span>
+        </button>
+      </div>
+      <div class="tool-grp" role="group" aria-label="앱">
+        <!-- 온 알림 모아 보기(12-17) — 누르면 아래 #alert-pop. 안 읽은 것이 있으면 숫자(.al-badge). alerts.js -->
+        <button id="btn-alerts" class="icon-btn alerts-btn" title="알림" aria-label="알림" aria-haspopup="true" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="btn-label">알림</span><span class="al-badge" id="al-badge" hidden></span>
+        </button>
+        <button id="btn-feedback" class="icon-btn" title="의견 보내기" aria-label="의견 보내기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="btn-label">의견</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="설정" aria-label="설정">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="btn-label">설정</span>
+        </button>
+      </div>
+    </div>
+    <!-- 칸만 띄우기(틀 없는 창)일 때만 보이는 창 단추 (0.6.2) -->
+    <div id="caps" class="caps" hidden>
+      <button id="cap-min" class="cap" aria-label="최소화" title="최소화"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="cap-max" class="cap" aria-label="최대화" title="최대화"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="cap-close" class="cap close" aria-label="닫기(트레이로)" title="닫기(트레이로)" data-mac-title="닫기(메뉴 막대로)"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </header>
+  <!-- 칸만 띄우기: 창 가장자리 끌어 크기 바꾸기 손잡이 -->
+  <div class="rz rz-r" data-edge="r"></div><div class="rz rz-b" data-edge="b"></div><div class="rz rz-l" data-edge="l"></div><div class="rz rz-t" data-edge="t"></div>
+  <div class="rz rz-br" data-edge="rb"></div><div class="rz rz-bl" data-edge="lb"></div><div class="rz rz-tr" data-edge="rt"></div><div class="rz rz-tl" data-edge="lt"></div>
+
+  <!-- 칸들(허브 0~1 + 방, 최대 3) — panes.js 가 차례를 맞춘다 -->
+  <div id="panes">
+    <section class="pane hub" id="hub-pane">
+      <!-- 허브 칸 머리: 방 칸이 하나라도 있을 때만 보임 -->
+      <div class="pane-head hub-head">
+        <span class="pane-titles"><span class="pane-title" id="hub-name">허브</span></span>
+        <!-- 접기: 방이 열려 있을 때 허브(계정 목록)를 좁은 띠로 접어 방을 넓게(12-16 01:13). 자리는 머리 오른쪽, 닫기 왼쪽
+             접히는 쪽(방과 맞닿은 쪽)에 둠(12-16 02:07) -->
+        <button id="hub-fold" class="pane-btn" title="계정 목록을 접어 세션 화면을 넓혀요" aria-label="계정 목록 접기">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/><path d="M19 5v14"/></svg><span>목록 접기</span>
+        </button>
+        <button id="hub-close" class="pane-btn close" title="계정 목록 닫기" aria-label="계정 목록 닫기">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <!-- 접은 허브: 펴기 단추만 있는 좁은 띠 -->
+      <button id="hub-unfold" class="hub-rail" title="계정 목록 펴기" aria-label="계정 목록 펴기">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/><path d="M5 5v14"/></svg><span>계정</span>
+      </button>
+      <div id="hub-scroll">
+        <!-- 설정 (위 줄 톱니 → 펼침) -->
+        <div id="settings-wrap" inert><div class="settings-inner">
+          <section id="settings" aria-label="설정">
+            <div class="settings-top">
+              <span class="settings-title">설정</span>
+              <button id="settings-close" class="btn ghost small" type="button">닫기</button>
+            </div>
+            <!-- 설정 (12-12 06:25) — 왼쪽 갈래(탭) 하나를 고르면 그 갈래만 보임 -->
+            <div class="set-body">
+            <!-- 탭 차례 · 이름 (12-16 05:12~05:30 · — 시안 S1 나): 쓰는 차례대로 여덟
+                 무엇을 볼지(계정) → 어떻게 보일지(화면 · 세션) → 서비스별 세부(서비스) → 무엇을 알릴지(알림) → 다른 데서 보기(위젯 · 폰·웹) → 앱 자체(일반)
+                 data-tab 열쇠: acct · look · read · svc · alert · widget · phone · win(위젯의 '설정 열기'는 'widget'으로, test/ui-check.sh는 이 열쇠로 돎).
+                 옛 열쇠 higgs(Higgsfield 탭) · log(정보 탭)는 settings-init.js setTab이 svc · win으로 옮겨 줌 -->
+            <nav class="set-nav" role="tablist" aria-label="설정 탭">
+              <button type="button" role="tab" data-tab="acct">계정</button>
+              <button type="button" role="tab" data-tab="look">화면</button>
+              <button type="button" role="tab" data-tab="read">세션</button>
+              <button type="button" role="tab" data-tab="svc">플랫폼</button>
+              <button type="button" role="tab" data-tab="alert">알림</button>
+              <button type="button" role="tab" data-tab="widget">위젯</button>
+              <button type="button" role="tab" data-tab="phone">폰·웹</button>
+              <button type="button" role="tab" data-tab="mcp">AI 연결 (MCP)</button>
+              <button type="button" role="tab" data-tab="win">일반</button>
+            </nav>
+            <!-- 안내 글 규칙(12-16 정리): 화면에 보이는 안내(.set-note)는 한 줄. 자세한 설명은 그 줄의 풍선말(title).
+                 강조 안내(.set-note.need)는 모르면 찾지 못하는 것만 — 칸마다 따로 정하는 법 · 코드 새로 만들기 · 제안 알림 조건 -->
+            <div class="set-pane">
+              <!-- ── 계정 (12-13 09:39) ── -->
+              <section class="set-group" data-tab="acct" id="acct-box">
+                <h3>계정</h3>
+                <div id="acct-list" class="acct-list"></div>
+                <div class="set-row" title="플랫폼을 골라 로그인해요. 메뉴바의 '계정 추가'와 같아요"><span class="set-k">새 계정</span>
+                  <button id="acct-add" class="btn primary small" type="button">+ 계정 추가</button>
+                </div>
+                <p class="set-note">지원: Claude · Gemini · ChatGPT · Higgsfield · Antigravity · OpenClaw</p>
+                <!-- 로그인 안내 (12-14 21:40·21:48) — 글은 renderer/app-menu.js LOGIN_INFO_* 한 곳, 여기에는 settings-init.js가 넣음 -->
+                <div id="login-info"></div>
+              </section>
+
+              <!-- ── 화면(열쇠 look) — 테마 · 칸 · 창 ── -->
+              <section class="set-group" data-tab="look">
+                <h3>테마</h3>
+                <div class="set-row" title="'시스템 설정'은 운영체제의 밝기 설정을 따라요"><span class="set-k">밝기</span>
+                  <div class="seg" id="set-mode" role="radiogroup" aria-label="밝기">
+                    <button type="button" role="radio" data-v="system">시스템 설정</button><button type="button" role="radio" data-v="light">밝게</button><button type="button" role="radio" data-v="dark">어둡게</button>
+                  </div>
+                </div>
+                <div class="set-row"><span class="set-k">테마</span>
+                  <div class="seg" id="set-look" role="radiogroup" aria-label="테마">
+                    <button type="button" role="radio" data-v="basic">기본</button><button type="button" role="radio" data-v="glass">유리</button>
+                  </div>
+                </div>
+                <label class="set-row switch-row" title="사용률 · 강조를 색 대신 명암으로만 구분해요. Higgsfield 생성물 썸네일은 색을 유지해요"><span class="set-k">흑백</span><input type="checkbox" class="switch" id="set-mono"></label>
+              </section>
+              <section class="set-group tall" data-tab="look">
+                <h3 data-i18n="look|칸">칸</h3>
+                <!-- 한 줄 칸 수 · 칸 크기 · 투명도(세션 개수는 세션 탭) — 메뉴바 › 보기와 같은 값이고, 한쪽에서 바꾸면 다른 쪽도 따라감(settings.js)
+                     12-16 05:30 시안 C 나 — 03:4x 정리에서 '지금 값 + 메뉴바 › 보기 버튼'으로 줄였던 것을 되살림 -->
+                <div class="set-row" title="한 줄에 놓을 계정 칸 수"><label class="set-k" for="set-perrow">한 줄 칸 수</label>
+                  <span class="sel"><select id="set-perrow" aria-label="한 줄 칸 수"><option value="1">1칸</option><option value="2">2칸</option><option value="3">3칸</option><option value="4">4칸</option><option value="5">5칸</option><option value="6">6칸</option><option value="7">7칸</option><option value="8">8칸</option><option value="9">9칸</option><option value="10">10칸</option></select></span>
+                </div>
+                <div class="set-row" title="자동은 한 줄 칸 수와 창 높이에 맞춰요. Ctrl + 휠로도 크기를 바꿀 수 있어요"><label class="set-k" for="set-cardscale">칸 크기</label>
+                  <span class="sel"><select id="set-cardscale" aria-label="칸 크기"><option value="auto">자동 (창 크기에 맞춤)</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.15">115%</option><option value="1.3">130%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></span>
+                </div>
+                <div class="set-row" id="row-glass" title="계정 칸 바탕이 비치는 정도 (글씨는 그대로)"><span class="set-k">투명도</span>
+                  <div class="range-wrap"><input type="range" id="set-glass" min="0" max="0.7" step="0.05" aria-label="투명도"><span class="set-v" id="glass-v"></span></div>
+                </div>
+                <div class="set-row" title="동그라미는 한 줄에 나란히, 막대는 한 줄에 하나씩 크게 보여요"><span class="set-k">한도 모양</span>
+                  <div class="seg" id="set-meterstyle" role="radiogroup" aria-label="한도 모양"><button type="button" role="radio" data-v="ring">동그라미</button><button type="button" role="radio" data-v="bar">막대</button></div>
+                </div>
+                <div class="set-row" title="한도마다 이 기간에 늘어난 사용량(+n%)을 표시해요. API는 이 기간에 금액이 늘면 'API 쓰는 중'이 떠요"><span class="set-k">늘어난 사용량</span>
+                  <div class="seg" id="set-trend" role="radiogroup" aria-label="늘어난 사용량 기간">
+                    <button type="button" role="radio" data-v="0">끔</button><button type="button" role="radio" data-v="30">30분</button><button type="button" role="radio" data-v="60">1시간</button><button type="button" role="radio" data-v="120">2시간</button><button type="button" role="radio" data-v="300" data-i18n="opt|5시간">5시간</button>
+                  </div>
+                </div>
+                <div class="set-row stack" title="사용률 20%마다 한 단계"><span class="set-k">한도 색</span>
+                  <span class="lv-legend"><span><i class="lg0"></i>0–19</span><span><i class="lg1"></i>20–39</span><span><i class="lg2"></i>40–59</span><span><i class="lg3"></i>60–79</span><span><i class="lg4"></i>80–100</span></span>
+                </div>
+              </section>
+              <!-- 창 — 창과 메뉴바가 어떻게 보일지(12-16 05:30: 일반 탭에서 화면 탭으로) -->
+              <section class="set-group" data-tab="look">
+                <h3>창</h3>
+                <label class="set-row switch-row" title="마우스가 창 밖으로 나가면 메뉴바를 숨기고, 창 안으로 오면 다시 보여 줘요"><span class="set-k">메뉴바 자동 숨김</span><input type="checkbox" class="switch" id="set-autohide"></label>
+                <label class="set-row switch-row" title="창 높이를 칸 내용에 맞춰요. 창 아래를 끌어 줄이면 앱을 다시 켤 때까지 그 높이까지만 커져요"><span class="set-k">창 높이 자동 맞춤</span><input type="checkbox" class="switch" id="set-fit"></label>
+                <label class="set-row switch-row" title="마우스가 창 밖에 있으면 창 틀 · 바탕을 숨기고 계정 칸만 보여요. 바꾸면 창이 한 번 다시 열려요"><span class="set-k">칸만 띄우기</span><input type="checkbox" class="switch" id="set-float"></label>
+                <!-- 칸만 띄우기를 켰을 때만 보임(settings-render.js가 #row-floatclear를 숨김) — 그래서 '켜야 보여요' 안내는 뺌 -->
+                <label class="set-row switch-row sub-row" id="row-floatclear" title="마우스를 올려도 바탕은 숨긴 채 메뉴바만 보여요. 켜면 유리 테마의 배경 흐림 효과가 꺼져요"><span class="set-k">바탕 계속 숨기기</span><input type="checkbox" class="switch" id="set-floatclear"></label>
+              </section>
+
+              <!-- ── 세션(열쇠 read — 12-15 00:54) — 세션 목록(무엇을 · 몇 개 · 어떤 모양으로) / 세션 열기(옆 칸을 놓는 방향) ── -->
+              <section class="set-group" data-tab="read">
+                <h3>세션 목록</h3>
+                <p class="set-note">로그인한 계정의 세션만 표시해요.</p>
+                <div class="set-row" title="이 기간에 활동한 세션을 표시해요. 작업 중인 세션은 늘 보이고, 따로 정하지 않은 계정은 이 값을 따라요"><span class="scope-k"><label class="set-k" for="set-window">표시 기간</label><span class="scope-tag">전체 기본</span></span>
+                  <span class="sel"><select id="set-window">
+                    <option value="1">1시간</option><option value="3">3시간</option><option value="6">6시간</option><option value="12">12시간</option><option value="24">하루</option><option value="72">3일</option><option value="96">4일</option><option value="120">5일</option>
+                  </select></span>
+                </div>
+                <!-- 계정별 표시 기간(12-16 09:40) — 칸의 '24시간 안'을 눌러 바꾸는 값(acctOpts[id].sessionWindowHours)과 같은 값.
+                     줄은 settings-svc.js renderAcctScopes가 만든다(계정 고르는 줄 → 값 줄 → 기본으로 되돌리기). 그런 계정이 없으면 묶음째 숨김 -->
+                <div class="acct-scope" id="acct-sess-wrap">
+                  <h3 class="sub-h">계정별 표시 기간</h3>
+                  <div id="acct-sess" class="acct-scope-box"></div>
+                  <p class="set-note">칸의 '세션' 옆 밑줄 친 기간('24시간 안' 등)을 눌러도 바꿀 수 있어요.</p>
+                </div>
+                <div class="set-row" title="칸마다 표시할 세션 수 (넘치면 '더보기')"><label class="set-k" for="set-sessrows">세션 개수</label>
+                  <span class="sel"><select id="set-sessrows" aria-label="칸마다 표시할 세션 수"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option><option value="4">4개</option><option value="5">5개</option><option value="6">6개</option><option value="7">7개</option><option value="8">8개</option><option value="9">9개</option><option value="10">10개</option></select></span>
+                </div>
+                <div class="set-row"><span class="set-k">목록 모양</span>
+                  <div class="seg" id="set-sess" role="radiogroup" aria-label="세션 목록 모양">
+                    <button type="button" role="radio" data-v="box">상자</button><button type="button" role="radio" data-v="plain" data-i18n="seg|줄">줄</button>
+                  </div>
+                </div>
+                <div class="set-row" title="답변이 온 뒤 이 기간이 지나도록 안 본 세션은 '새 답변' 표시를 지워요"><label class="set-k" for="set-unread">새 답변 표시 기한</label>
+                  <span class="sel"><select id="set-unread">
+                    <option value="1">1일</option><option value="3">3일</option><option value="7">7일</option><option value="14">14일</option><option value="30">30일</option><option value="0">기한 없음</option>
+                  </select></span>
+                </div>
+                <!-- Claude Code · Codex 세션 스위치는 서비스 탭으로 갔음 — 여기에는 가는 길 한 줄만(조절 칸을 두 곳에 두지 않음) -->
+                <p class="set-note">Claude Code · Codex 세션은 설정 › 플랫폼에서 켜고 꺼요.</p>
+                <div class="set-row btn-row">
+                  <button id="reset-names" class="btn small" type="button" title="허브에서 바꾼 세션 이름을 원래 제목으로 되돌려요. 플랫폼의 대화 제목은 바뀌지 않아요">세션 이름 초기화</button>
+                  <span id="reset-msg" class="set-msg"></span>
+                </div>
+              </section>
+              <!-- 세션 열기 — 옆에 연 세션 칸을 놓는 방향(settings.roomStack 'h' 옆으로(기본) · 'v' 아래로, 12-16 01:22).
+                   메뉴바 › 보기의 '세션 쌓기'와 같은 값. 저장은 settings-init.js initSettings(#set-room-stack) -->
+              <section class="set-group" data-tab="read">
+                <h3>세션 열기</h3>
+                <div class="set-row" title="옆에 연 세션을 놓는 방향"><span class="set-k">세션 쌓기</span>
+                  <div class="seg" id="set-room-stack" role="radiogroup" aria-label="세션 쌓기">
+                    <button type="button" role="radio" data-v="h">옆으로</button><button type="button" role="radio" data-v="v" data-i18n="seg|아래로">아래로</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ── 서비스(열쇠 svc — 12-16 05:30 시안 S1 나 · S2 나): 서비스별 세부 설정을 한 탭에 모음 ──
+                   · 탭 안 위쪽의 고르는 줄(#svc-pick)에서 하나를 고르면 data-svc가 같은 묶음만 보임. 고른 것은 이 컴퓨터에 기억(localStorage 'setSvc')
+                   · 그 서비스의 계정이 없으면 고르는 줄에서 그 항목이 빠지고, 하나도 없으면 #svc-empty 한 줄만 보임
+                   · 서비스를 더하는 법: ① settings-svc.js SVC_ITEMS에 한 줄(열쇠 · 이름 · 어떤 계정이 있을 때 보일지)
+                     ② 여기에 <section class="set-group" data-tab="svc" data-svc="열쇠"> 묶음 ③ 줄의 값 채우기 · 저장은 다른 줄처럼 renderSettings · initSettings에 -->
+              <div class="svc-bar" data-tab="svc">
+                <div class="seg" id="svc-pick" role="radiogroup" aria-label="플랫폼"></div>
+                <p class="set-note" id="svc-empty" hidden>설정할 플랫폼이 없어요. 계정을 추가하면 여기에 표시돼요.</p>
+              </div>
+              <!-- API 사용량 — 추가 API 최근 사용량 줄(12-15 01:24). 화면 탭에서 옮겨 옴 -->
+              <section class="set-group" data-tab="svc" data-svc="api">
+                <h3>최근 사용량</h3>
+                <div class="set-row" title="콘솔의 '이번 달' 금액을 3분마다 읽어 구간별 증가액을 표시해요. 허브를 켠 시간이 구간보다 짧으면 켠 시점부터 계산해요"><span class="scope-k"><label class="set-k" for="set-recent-n">줄 수</label><span class="scope-tag">전체 기본</span></span>
+                  <span class="sel"><select id="set-recent-n" aria-label="최근 사용량 줄 수"><option value="1">1줄</option><option value="2">2줄</option><option value="3">3줄</option><option value="4">4줄</option></select></span>
+                </div>
+                <div class="set-row recent-row"><span class="set-k">구간</span><span id="set-recent-spans" class="recent-picks"></span></div>
+                <!-- 계정별 최근 사용량(12-16 09:40) — 칸의 '최근 1시간' 줄 이름을 눌러 바꾸는 값(acctOpts[id].recentSpans)과 같은 값: 줄마다 구간, 줄 더하기 · 빼기(4줄까지).
+                     줄은 settings-svc.js renderAcctScopes가 만든다. 따로 정하지 않은 계정은 위의 전체 기본을 따름 -->
+                <div class="acct-scope" id="acct-api-wrap">
+                  <h3 class="sub-h">계정별 최근 사용량</h3>
+                  <div id="acct-api" class="acct-scope-box"></div>
+                  <p class="set-note">칸에서 밑줄 친 구간('최근 1시간' 등)을 눌러도 바꿀 수 있어요.</p>
+                </div>
+                <p class="set-note">Claude 칸에서 '콘솔 로그인'을 하면 보여요.</p>
+              </section>
+              <!-- Claude Code · Codex — 이 컴퓨터의 터미널 · 데스크톱 작업을 세션 목록에 보탬(settings.localSessions). 세션 탭에서 옮겨 옴
+                   (12-13 17:00 — '코드 대화' 대신 도구 이름을 그대로 적음) -->
+              <section class="set-group" data-tab="svc" data-svc="code">
+                <h3>세션 목록</h3>
+                <label class="set-row switch-row" title="이 컴퓨터에서 Claude Code · Codex로 한 작업을 세션 목록에 표시해요. 제목과 시각만 읽어요. 다른 컴퓨터의 작업은 두 컴퓨터 모두 '폰·웹으로 보내기'를 켜고 같은 내 공간 파일(my-space.json)로 설치했을 때 보여요"><span class="set-k">Claude Code · Codex 세션 표시</span><input type="checkbox" class="switch" id="set-localsess"></label>
+                <p class="set-note">Claude Code는 Claude 칸, Codex는 ChatGPT 칸의 세션 목록에 '폴더 이름 · 로컬'로 표시돼요.</p>
+              </section>
+              <!-- Higgsfield — 12-16 03:4x에 따로 탭이었던 것을 서비스 아래로 -->
+              <!-- 사용량 표시(12-16 09:40) — 칸에서 눌러 바꾸는 값을 설정에서도:
+                   동그라미의 사용 · 생성 기간(acctOpts[id].higgsDays) · '최근 사용량' 줄의 구간(higgsRecentG 생성 개수 · higgsRecentC 사용 크레딧 — 줄 더하기 · 빼기, 4줄까지).
+                   줄은 settings-svc.js renderAcctScopes가 만든다.
+                   전체 기본(12-16 10:55 시안 7 나) — settings.higgsDays · higgsRecentG · higgsRecentC: 따로 정하지 않은 Higgsfield 계정이 따르는 값.
+                   #higgs-all-wrap과 '계정별 설정' 머리는 Higgsfield 계정이 둘 이상일 때(또는 하나로 줄었어도 저장된 전체 기본이 1일 · 15분과 다를 때)만 보임 — settings-svc.js renderHiggsAll.
+                   계정이 하나뿐이면 전처럼 계정 묶음만 있고 표시는 '기본값' -->
+              <section class="set-group" data-tab="svc" data-svc="higgs" id="higgs-usage-box">
+                <h3>사용량 표시</h3>
+                <div class="acct-scope" id="higgs-all-wrap" hidden>
+                  <h3 class="sub-h">전체 기본</h3>
+                  <div id="higgs-all" class="acct-scope-box all"></div>
+                </div>
+                <div class="acct-scope" id="acct-higgs-wrap">
+                  <h3 class="sub-h" id="acct-higgs-h" hidden>계정별 설정</h3>
+                  <div id="acct-higgs" class="acct-scope-box"></div>
+                </div>
+                <p class="set-note">칸에서 밑줄 친 기간 · 구간('1일 사용', '15분 동안 …')을 눌러도 바꿀 수 있어요.</p>
+              </section>
+              <section class="set-group" data-tab="svc" data-svc="higgs" id="higgs-box">
+                <h3>바로가기 · 알림 기준</h3>
+                <div class="set-row" title="Higgsfield 칸 '바로가기'에 둘 화면과 모델별 만들기 화면을 골라요. 기본은 에셋 · 시네마 스튜디오예요"><span class="set-k">바로가기</span><span id="hlinks-count" class="hlinks-count"></span><button id="hlinks-pick" class="btn ghost small" type="button">고르기…</button></div>
+                <div class="set-row" title="남은 크레딧이 이 값 이하로 내려가면 한 번 알려요. 다시 채워지면 다음에 또 알려요"><label class="set-k" for="set-lowcred">크레딧 적음 기준</label>
+                  <span class="sel"><select id="set-lowcred" aria-label="크레딧 적음 기준">
+                    <option value="100">100 이하</option><option value="200">200 이하</option><option value="300">300 이하</option><option value="500">500 이하</option><option value="700">700 이하</option><option value="1000">1,000 이하</option><option value="1500">1,500 이하</option>
+                  </select></span>
+                </div>
+                <div class="set-row" title="요금제 갱신일까지 이 기간이 남으면 한 번 알려요. 월간 크레딧은 갱신 때 이월되지 않아요"><label class="set-k" for="set-renewdays">갱신 전 알림</label>
+                  <span class="sel"><select id="set-renewdays" aria-label="갱신 전 알림">
+                    <option value="0">끔</option><option value="1">1일 전</option><option value="3">3일 전</option><option value="7">7일 전</option>
+                  </select></span>
+                </div>
+              </section>
+              <section class="set-group" data-tab="svc" data-svc="higgs" id="hmodels-box">
+                <h3>모델</h3>
+                <p class="set-note" title="기본은 종합 순위 상위 8개씩(영상 · 이미지)이고, 칸에는 4개가 먼저 보여요. 조건이 '기본'이면 영상은 1080p · 5초, 이미지는 기본 화질로 계산해요. 순위는 Higgsfield 추천 순서 · 아레나 점수 · 출시 시기를 종합했어요(2026-12-15)">칸에 보일 모델과 '만들 수 있는 횟수'를 셀 조건(화질 · 길이)을 정해요.</p>
+                <div class="set-row"><label class="set-k" for="hmodels-sort">정렬</label><span class="sel"><select id="hmodels-sort" aria-label="모델 정렬"><option value="family">모델별 묶음</option><option value="rank">순위순</option></select></span></div>
+                <div class="set-row"><span class="set-k" id="hmodels-count">기본(상위 8개씩)</span><button id="hmodels-reset" class="btn ghost small" type="button" title="보일 모델과 조건을 기본으로 되돌려요">초기화</button></div>
+                <div id="set-hmodels"></div>
+              </section>
+              <!-- OpenClaw — 계정 칸 ⋯ 메뉴의 '게이트웨이 주소 바꾸기 · 다시 연결'과 같은 일(같은 함수를 부름). 줄은 settings-svc.js renderSvcOpenclaw가 계정마다 만든다 -->
+              <section class="set-group" data-tab="svc" data-svc="openclaw">
+                <h3 data-i18n="head|연결">연결</h3>
+                <div id="svc-openclaw" class="svc-list"></div>
+                <p class="set-note">계정 칸의 ⋯ 메뉴에서도 바꿀 수 있어요.</p>
+              </section>
+
+              <!-- ── 알림 ── -->
+              <section class="set-group" data-tab="alert" id="walert-box">
+                <h3>알림</h3>
+                <label class="set-row switch-row" title="새 답변 · 사용량 단계 · 한도 임박 · 소진 · 리셋을 알려요"><span class="set-k">알림</span><input type="checkbox" class="switch" id="set-walerts"></label>
+                <label class="set-row switch-row" title="위젯이 떠 있으면 한도 임박 · 한도 소진 · 리셋 · 로그인 필요만 바탕 화면 알림으로도 와요. 위젯을 쓰지 않으면(허브 창 · 트레이) 켠 알림이 모두 와요. 운영체제 알림이 꺼져 있거나 방해 금지면 보이지 않아요"><span class="set-k">바탕 화면 알림</span><input type="checkbox" class="switch" id="set-wos"></label>
+                <label class="set-row switch-row sub-row" title="바탕 화면 알림이 올 때 소리를 내요"><span class="set-k">알림 소리</span><input type="checkbox" class="switch" id="set-wsound"></label>
+                <label class="set-row switch-row" title="오래 작업 중(25분) · 사용 권장(5시간 한도 리셋 120분 · 60분 전, 사용 40% 미만) · 읽기 지연"><span class="set-k">제안 알림</span><input type="checkbox" class="switch" id="set-wsuggest"></label>
+                <div class="set-row" title="알림이 위젯 화면에 머무는 시간이에요. 아래에 남은 초가 표시되고 한 번 누르면 넘어가요"><span class="set-k">위젯 표시 시간</span>
+                  <div class="seg" id="set-walertsec" role="radiogroup" aria-label="위젯 알림 표시 시간">
+                    <button type="button" role="radio" data-v="10">10초</button><button type="button" role="radio" data-v="30">30초</button><button type="button" role="radio" data-v="60">1분</button><button type="button" role="radio" data-v="120">2분</button><button type="button" role="radio" data-v="300">5분</button>
+                  </div>
+                </div>
+              </section>
+              <section class="set-group" data-tab="alert" id="alert-pick">
+                <h3>받을 알림</h3>
+                <div id="alert-types"></div>
+                <p class="set-note need">'오래 작업 중 · 사용 권장 · 읽기 지연'은 제안 알림을 켜야 와요.</p>
+                <h3 class="sub-h">계정별 알림</h3>
+                <div id="alert-accs"></div>
+              </section>
+
+              <!-- ── 위젯 ── -->
+              <section class="set-group" data-tab="widget" id="widget-box">
+                <h3>위젯</h3>
+                <div class="set-row"><label class="set-k" for="set-wstyle">모양</label>
+                  <span class="sel"><select id="set-wstyle" aria-label="위젯 모양">
+                    <option value="list">목록</option><option value="strip">작은 띠</option><option value="focus">가장 급한 하나</option><option value="character">캐릭터(배터리)</option>
+                  </select></span>
+                </div>
+                <!-- 목록 위젯 길이(12-13 18:02) — 모양이 목록일 때만 보임 -->
+                <div class="set-row list-only" title="계정이 이보다 많으면 여러 쪽으로 나눠 몇 초마다 넘겨요"><label class="set-k" for="set-wlistrows">목록 길이</label>
+                  <span class="sel"><select id="set-wlistrows" aria-label="목록 위젯 한 화면의 계정 수">
+                    <option value="0">자동(화면에 맞게)</option><option value="2">2개씩</option><option value="3">3개씩</option><option value="4">4개씩</option><option value="5">5개씩</option><option value="6">6개씩</option><option value="8">8개씩</option><option value="10">10개씩</option>
+                  </select></span>
+                </div>
+                <!-- 캐릭터 크기 · 돌아다니기 · 빈도 — 모양이 캐릭터일 때만 보임 -->
+                <div class="set-row char-only" title="모니터가 작으면 가로 30% · 세로 60%를 넘지 않게 줄어요"><span class="set-k">캐릭터 크기</span>
+                  <div class="seg" id="set-wcsize" role="radiogroup" aria-label="캐릭터 크기">
+                    <button type="button" role="radio" data-v="s">작게</button><button type="button" role="radio" data-v="m">보통</button><button type="button" role="radio" data-v="l">크게</button>
+                  </div>
+                </div>
+                <label class="set-row switch-row char-only" title="가끔 제자리 주변(200px 안)을 걷고, 두리번거리고, 뛰어요. 마우스를 올리거나 화면 고정이면 멈춰요"><span class="set-k">돌아다니기</span><input type="checkbox" class="switch" id="set-wroam"></label>
+                <div class="set-row sub-row char-only roam-only"><span class="set-k">빈도</span>
+                  <div class="seg" id="set-wroamfreq" role="radiogroup" aria-label="돌아다니는 빈도">
+                    <button type="button" role="radio" data-v="low">가끔</button><button type="button" role="radio" data-v="mid">보통</button><button type="button" role="radio" data-v="high">자주</button>
+                  </div>
+                </div>
+                <div class="set-row" title="목록 · 띠는 바탕만 비치고 글씨는 그대로, 캐릭터는 몸 전체가 옅어져요. 마우스를 올리면 잠깐 진해져요"><span class="set-k">투명도</span>
+                  <div class="range-wrap"><input type="range" id="set-wop" min="0" max="0.7" step="0.05" aria-label="위젯 투명도"><span class="set-v" id="wop-v"></span></div>
+                </div>
+                <!-- 급한 계정 고정: 위젯의 표정 · ★ · '가장 급한 하나'의 기준이라 알림 탭에서 위젯 탭으로 옮김(12-16) -->
+                <div class="set-row" title="위젯의 표정 · ★ 표시 · '가장 급한 하나'가 늘 이 계정을 따라요"><label class="set-k" for="set-wpin">급한 계정 고정</label>
+                  <span class="sel"><select id="set-wpin" aria-label="급한 계정 고정"><option value="">없음 (자동)</option></select></span>
+                </div>
+                <div class="set-row btn-row">
+                  <button id="w-show" class="btn small" type="button" title="이 창을 위젯으로 바꿔요(Ctrl+Shift+W). 위젯을 두 번 누르면 이 창으로 돌아와요">위젯으로 보기</button>
+                  <button id="w-reset" class="btn small ghost" type="button" title="위젯 자리와 크기를 기본값(화면 오른쪽 아래)으로 되돌려요">자리·크기 초기화</button>
+                  <span id="w-msg" class="set-msg"></span>
+                </div>
+                <!-- 함께 띄우기 — 위젯 모드에서 같이 떠 있을 창 -->
+                <h3 class="sub-h">함께 띄우기</h3>
+                <label class="set-row switch-row" title="켜 두면 위젯을 띄워도 허브 창이 유지돼요. 위젯 버튼을 다시 누르면 위젯만 닫히고, 끄면 위젯으로 전환할 때 허브 창이 숨어요"><span class="set-k">허브 창</span><input type="checkbox" class="switch" id="set-wkeep"></label>
+                <!-- 띄울 위젯(settings.widgetShow: widget · higgs · both, 기본 both — 12-16 05:30).
+                     Higgsfield 계정이 있을 때만 보임(settings-render.js renderSettings — Higgsfield 탭과 같은 조건) -->
+                <div class="set-row" id="row-widget-higgs" title="'둘 다'를 고르면 Higgsfield는 전용 창에만 표시돼요. '위젯'만 띄우면 Higgsfield 화면이 위젯 순환 순서에 들어가요"><span class="set-k">띄울 위젯</span>
+                  <div class="seg" id="set-widget-higgs" role="radiogroup" aria-label="띄울 위젯">
+                    <button type="button" role="radio" data-v="widget">위젯</button><button type="button" role="radio" data-v="higgs">Higgsfield 창</button><button type="button" role="radio" data-v="both">둘 다</button>
+                  </div>
+                </div>
+              </section>
+              <section class="set-group" data-tab="widget" id="wscreen-box">
+                <h3>위젯 화면</h3>
+                <div id="set-wscreens" class="scr-list" role="list" aria-label="화면 순서"></div>
+                <div class="set-row" title="기본 화면은 늘 켜져 있어요"><label class="set-k" for="set-whome">기본 화면</label>
+                  <span class="sel"><select id="set-whome" aria-label="기본 화면"></select></span>
+                </div>
+                <p class="set-note" title="목록이 한 화면에 다 안 들어가면 여러 쪽으로 나눠, 쪽마다 정한 시간씩 보여요">켠 화면만 정한 시간씩 차례로 돌아요.</p>
+                <!-- 화면마다 보일 계정(12-15 19:36) — 줄은 settings-render.js가 만든다 -->
+                <h3 class="sub-h">화면별 계정</h3>
+                <div id="set-waccs" class="wacc-list" role="table" aria-label="위젯 화면별 계정"></div>
+                <p class="set-note">끈 계정은 그 화면에서만 빠져요.</p>
+              </section>
+
+              <!-- ── 폰·웹 ── -->
+              <section class="set-group" data-tab="phone" id="phone-box">
+                <h3>폰·웹</h3>
+                <label class="set-row switch-row" title="켜면 폰 · 웹앱 · 아이폰 위젯에서 사용량을 볼 수 있어요. 올라가는 것은 사용량 수치 · 세션 제목 · 칸 이름 · 컴퓨터 이름 · 코드 세션의 폴더 경로예요. 로그인 정보와 이메일은 올라가지 않아요. 연결 코드가 있는 기기만 볼 수 있어요"><span class="set-k">폰·웹으로 보내기</span><input type="checkbox" class="switch" id="set-phone"></label>
+                <p class="set-note">이 컴퓨터의 허브가 켜져 있는 동안 새 사용량이 올라가요.</p>
+                <div class="phone-on">
+                  <div class="set-row code-row">
+                    <span class="set-k">연결 코드</span>
+                    <code id="web-code" class="web-code"></code>
+                  </div>
+                  <div class="set-row btn-row">
+                    <button id="web-copy" class="btn small" type="button" title="다른 기기(폰 · 노트북)의 웹앱에 붙여 넣을 연결 코드를 복사해요. 웹앱은 기기마다 처음 한 번 코드를 넣어야 열려요">코드 복사</button>
+                    <button id="web-open" class="btn small ghost" type="button" title="보기 전용 웹앱을 기본 브라우저에서 열어요. 처음 한 번 연결 코드를 붙여 넣으세요. 주소만으로는 아무도 볼 수 없어요">웹앱 열기</button>
+                    <button id="web-rotate" class="btn small ghost" type="button" title="새 연결 코드를 만들어요. 지금 코드로 연결된 폰 · 웹앱 · 아이폰 위젯은 모두 연결이 끊겨요">코드 새로 만들기</button>
+                    <span id="phone-status" class="set-msg show"></span>
+                  </div>
+                  <span id="web-msg" class="set-msg"></span>
+                  <!-- 12-15 01:11 — 웹앱 열기는 주소만, 코드는 처음 한 번 넣기 · 코드 새로 만들면 모든 웹앱이 풀림 -->
+                  <p class="set-note need">코드가 알려졌다면 '코드 새로 만들기'를 누르세요. 연결된 기기마다 새 코드를 다시 입력해야 해요.</p>
+                  <!-- 폰에 앱처럼 저장하는 법(12-15 00:58·01:00 ·) — 웹앱의 '앱으로 저장' 안내와 같은 내용 -->
+                  <h3 class="sub-h">폰에 앱으로 저장</h3>
+                  <p class="set-note" title="홈 화면에 'PitwAll' 아이콘이 생기고, 그 아이콘으로 열면 주소창 없이 앱처럼 열려요">폰에서 웹앱을 열고 위쪽의 '앱으로 저장'을 누르세요.</p>
+                  <dl class="install-how">
+                    <dt>아이폰</dt><dd>Safari에서 열고 공유(네모에 위쪽 화살표) → 홈 화면에 추가 → 추가</dd>
+                    <dt>갤럭시</dt><dd>크롬: 오른쪽 위 ⋮ → 홈 화면에 추가(또는 앱 설치) · 삼성 인터넷: 아래 ≡ → 현재 페이지 추가 → 홈 화면</dd>
+                  </dl>
+                </div>
+              </section>
+              <details class="set-group adv" data-tab="phone">
+                <summary><h3>고급</h3><span class="adv-hint">내 저장소</span></summary>
+                <div class="set-row"><label class="set-k" for="set-store-url">저장소 주소</label>
+                  <input type="text" id="set-store-url" class="text-in" placeholder="비우면 기본 저장소" spellcheck="false">
+                </div>
+                <div class="set-row"><label class="set-k" for="set-store-key">공개 키</label>
+                  <input type="text" id="set-store-key" class="text-in" placeholder="비우면 기본 저장소" spellcheck="false">
+                </div>
+                <p class="set-note">직접 만든 저장소를 쓸 때만 입력하세요. 바꾸면 연결 코드도 바뀌어요.</p>
+              </details>
+
+              <!-- ── AI 연결(열쇠 mcp, 12-16 05:48) — 이 컴퓨터의 AI 앱이 허브 값을 읽는 길(MCP).
+                   값 채우기 · 동작은 settings-tools.js의 renderMcp · initMcp, 서버는 src/mcp-*.js. 토큰은 화면으로 오지 않는다(복사는 main이 바로 클립보드에). -->
+              <section class="set-group" data-tab="mcp" id="mcp-box">
+                <h3>AI 앱 연결</h3>
+                <label class="set-row switch-row" title="켜면 이 컴퓨터에 설치된 AI 앱이 허브의 사용량 · 세션 · 크레딧을 읽을 수 있어요. 읽기 전용이고 이 컴퓨터 밖에서는 연결할 수 없어요. 로그인 정보 · 이메일은 보내지 않아요"><span class="set-k">MCP 연결</span><input type="checkbox" class="switch" id="set-mcp-on"></label>
+                <p class="set-note" id="mcp-status">꺼져 있어요</p>
+                <div class="mcp-on">
+                  <div class="set-row"><label class="set-k" for="mcp-client">연결할 앱</label>
+                    <span class="sel"><select id="mcp-client" aria-label="연결할 앱"></select></span>
+                  </div>
+                  <p class="set-note" id="mcp-note" hidden></p>
+                  <p class="mcp-where" id="mcp-where" hidden></p>
+                  <ol class="mcp-steps" id="mcp-steps"></ol>
+                  <!-- '바로 등록'(12-18) — 고른 앱의 설정에 허브를 직접 넣음(src/mcp-register.js). 복사는 손으로 넣을 때 -->
+                  <div class="set-row btn-row">
+                    <button id="mcp-reg" class="btn small" type="button" title="고른 앱의 설정에 PitwAll을 바로 넣어요. 원래 설정은 처음 한 번 백업해 두고, PitwAll 항목만 더하거나 바꿔요">바로 등록</button>
+                    <button id="mcp-copy" class="btn small ghost" type="button" title="고른 앱에 붙여 넣을 연결 설정을 클립보드에 복사해요. 연결 토큰이 들어 있으니 다른 사람에게 보내지 마세요">연결 방법 복사</button>
+                    <button id="mcp-pick" class="btn small ghost" type="button" hidden title="앱을 다른 곳에 설치해서 찾지 못할 때, 설정 폴더나 실행 파일을 직접 골라 등록해요. 고른 자리는 기억해요">직접 고르기</button>
+                    <span id="mcp-msg" class="set-msg"></span>
+                  </div>
+                  <p class="set-note" id="mcp-reg-st" hidden></p>
+                  <label class="set-row switch-row" title="끄면 세션 제목과 Higgsfield 프롬프트를 빼고 상태 · 시각 · 수치만 전달해요. 연결한 AI 앱(다른 회사 앱 포함)이 제목을 읽으니 민감한 제목이 있으면 꺼 두세요"><span class="set-k">세션 제목 포함</span><input type="checkbox" class="switch" id="set-mcp-titles"></label>
+                  <div class="set-row btn-row">
+                    <button id="mcp-rotate" class="btn small ghost" type="button" title="연결 토큰을 새로 만들어요. '바로 등록'한 앱은 새 토큰으로 다시 넣고, 손으로 붙여 넣은 앱은 다시 붙여 넣어야 해요">토큰 새로 만들기</button>
+                  </div>
+                  <p class="set-note">허브가 켜져 있는 동안, 이 컴퓨터에 설치된 AI 앱만 연결돼요. 웹 · 폰 앱과 허브의 세션 칸에서 연 Claude · ChatGPT · Gemini 화면에서는 동작하지 않아요. 원격 MCP는 추가할 예정이에요.</p>
+                </div>
+              </section>
+
+              <!-- ── 일반(열쇠 win) — 앱 자체: 시작 · 업데이트 · 의견 · 고급. 옛 '정보' 탭(열쇠 log)의 것을 모두 여기로(12-16 05:30) ── -->
+              <!-- 설정 창 일반 탭 맨 위 로고(12-19) — settings-render.js가 LOGO_ART.settings로 채움 -->
+              <div class="set-logo" data-tab="win" id="set-logo" aria-hidden="true"></div>
+              <section class="set-group" data-tab="win">
+                <h3>시작</h3>
+                <label class="set-row switch-row" title="컴퓨터를 켤 때 허브도 함께 실행해요. 허브가 켜져 있어야 사용량 읽기 · 알림 · 폰·웹으로 보내기가 동작해요"><span class="set-k">시작 시 자동 실행</span><input type="checkbox" class="switch" id="set-login"></label>
+                <div class="set-row" title="계정 사용량과 세션을 다시 읽는 간격"><label class="set-k" for="set-interval">새로고침 간격</label>
+                  <span class="sel"><select id="set-interval">
+                    <option value="30">30초</option><option value="60">1분</option><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option>
+                  </select></span>
+                </div>
+                <!-- 언어(12-19 영어판): 고르면 바로 모든 창을 그 언어로 다시 그림(main src/main/lang.js). 고르는 글은 늘 그 언어 자신의 이름(translate="no") -->
+                <div class="set-row" title="화면 글의 언어 — 고르면 창을 바로 다시 그려요"><label class="set-k" for="set-lang">언어</label>
+                  <span class="sel" translate="no"><select id="set-lang">
+                    <option value="ko">한국어</option><option value="en">English</option>
+                  </select></span>
+                </div>
+                <div class="set-row" title="메뉴바 왼쪽에 보이는 이름 (비우면 'PitwAll')"><label class="set-k" for="set-appname">앱 이름</label>
+                  <input type="text" id="set-appname" class="text-in" maxlength="24" placeholder="PitwAll" spellcheck="false">
+                </div>
+              </section>
+              <section class="set-group" data-tab="win" id="update-box">
+                <h3>업데이트</h3>
+                <div class="set-row"><span class="set-k">현재 버전</span><span id="upd-own" class="set-v">–</span><span class="set-sign" title="만든 사람">by KY_Film</span></div>   <!-- 서명(12-19) -->
+                <div class="set-row btn-row">
+                  <button id="upd-check" class="btn small" type="button">업데이트 확인</button>
+                  <button id="upd-go" class="btn primary small" type="button" hidden>지금 업데이트</button>
+                  <span id="upd-msg" class="set-msg"></span>
+                </div>
+                <label class="set-row switch-row" title="앱을 켤 때와 6시간마다 새 버전을 확인해요. 새 버전이 있으면 메뉴바에 '업데이트'가 표시돼요"><span class="set-k">새 버전 자동 확인</span><input type="checkbox" class="switch" id="set-updauto"></label>
+                <p class="set-note">설치는 직접 눌렀을 때만 진행돼요. 로그인과 설정은 유지돼요.</p>
+              </section>
+              <section class="set-group" data-tab="win" id="feedback-box">
+                <h3>의견</h3>
+                <div class="set-row btn-row">
+                  <button id="set-feedback" class="btn small" type="button" title="불편한 점이나 필요한 기능을 개발자에게 보내요. 함께 가는 정보는 버전과 운영체제뿐이에요">의견 보내기</button>
+                </div>
+                <p class="set-note">사진을 첨부할 때는 개인 정보가 보이지 않게 조심해 주세요.</p>
+              </section>
+              <!-- 알려 드릴 것(12-19)
+                   깃허브 README의 '사용 전에 알아 두실 점'과 같은 뜻. 고칠 때는 두 곳을 같이 고친다 -->
+              <section class="set-group" data-tab="win" id="notice-box">
+                <h3>알려 드릴 것</h3>
+                <p class="set-note">PitwAll은 개인이 만든 프로그램이에요. Anthropic · OpenAI · Google · Higgsfield 등 여기에 보이는 서비스 회사들과 관련이 없고, 그 회사들이 만들거나 보증한 프로그램이 아니에요.</p>
+                <p class="set-note">각 계정은 그 서비스의 이용약관을 따라요. 쓰는 방식이 약관에 맞는지는 직접 확인해 주세요.</p>
+                <p class="set-note">프로그램은 있는 그대로 제공돼요. 사용하면서 생긴 문제나 손해에 대해서는 만든 사람이 책임을 지기 어려운 점 양해 부탁드려요.</p>
+              </section>
+              <!-- 고급(설정 초기화 · 사이트 권한 · 기록 · 환경 점검) — 자주 쓰지 않아 접어 둠(12-16) -->
+              <details class="set-group adv" data-tab="win" id="log-box">
+                <summary><h3>고급</h3><span class="adv-hint">설정 초기화 · 사이트 권한 · 기록 · 환경 점검</span></summary>
+                <div class="set-row btn-row" id="reset-box" title="화면 · 창 · 세션 · 위젯 · 알림 설정을 기본값으로 되돌려요. 계정과 로그인, 세션 이름, 폰·웹 연결은 유지돼요">
+                  <button id="set-reset" class="btn small" type="button">설정 초기화</button>
+                  <button id="set-reset-undo" class="btn small" type="button" hidden>이전 설정으로 되돌리기</button>
+                  <span id="set-reset-msg" class="set-msg"></span>
+                </div>
+                <!-- 사이트 권한(12-16 동작 일꾼 — src/site-perms.js, 설정 키 sitePerms): 세션 · 로그인 창에서 사이트가 마이크 · 카메라 · 화면 공유 · 위치를 처음 쓸 때 한 번 묻고 답을 기억함.
+                     여기서는 기억한 사이트 수를 보이고 모두 지움(api.resetSitePerms — settings-init.js) -->
+                <div class="set-row" title="세션 · 로그인 창에서 사이트가 마이크 · 카메라 · 화면 공유 · 위치를 처음 쓸 때 한 번 묻고, 그 답을 사이트마다 기억해요"><span class="set-k">사이트 권한</span>
+                  <span class="set-sum" id="set-perms-n"></span>
+                  <button id="set-perms-reset" class="btn small" type="button" title="마이크 · 카메라 · 화면 공유 · 위치를 허용 · 거부한 기억을 지워요. 다음에 사이트가 요청하면 다시 물어요">초기화</button>
+                </div>
+                <div class="set-row btn-row">
+                  <button id="log-open" class="btn small" type="button" title="오류 · 멈춤 · 위젯 전환 시간이 날마다 파일로 남아요(14일 보관, 비밀 값은 가림)">기록 폴더 열기</button>
+                  <span id="log-msg" class="set-msg"></span>
+                </div>
+                <p class="set-note">문제가 생기면 오늘 기록 파일(허브_날짜.log)을 사용 중인 AI에게 보여 주세요.</p>
+                <!-- 환경 점검(12-16 09:29~09:36) — 이 컴퓨터에서 허브가 기대는 것
+                     (명령 PATH · openclaw · agy · node · 세션 폴더 · 저장 폴더 · 폰·웹 저장소 · MCP 포트 · 버전 · 화면)을 버튼을 누를 때만 확인해 표로 보임.
+                     표 · 버튼 동작은 settings-tools.js initEnvCheck, 점검은 main의 src/env-check.js(비밀 값은 거기서 가려서 옴) -->
+                <div class="set-row" title="이 컴퓨터에서 허브가 쓰는 명령 · 폴더 · 연결을 확인해요. 누를 때만 실행하고 15초 안에 끝나요"><span class="set-k">환경 점검</span>
+                  <span class="set-sum" id="env-sum"></span>
+                  <button id="env-run" class="btn small" type="button">점검</button>
+                </div>
+                <div id="env-result" class="env-result" hidden>
+                  <div id="env-table" class="env-table" role="table" aria-label="환경 점검 결과"></div>
+                  <div class="set-row btn-row">
+                    <button id="env-copy" class="btn small" type="button" title="점검 결과를 글로 복사해요. 로그인 정보 · 이메일 · 세션 제목 · 기기 이름은 들어 있지 않아요">결과 복사</button>
+                    <button id="env-feedback" class="btn small ghost" type="button" title="의견 창을 열고 점검 결과를 본문 끝에 넣어요. 보내기 전에 내용을 확인할 수 있어요">의견에 붙이기</button>
+                    <span id="env-msg" class="set-msg"></span>
+                  </div>
+                  <p class="set-note">홈 폴더는 ~로, 게이트웨이 주소는 'localhost · 원격'으로만 표시해요. 로그인 정보 · 이메일 · 세션 제목은 들어 있지 않아요.</p>
+                </div>
+              </details>
+            </div>
+            </div>
+          </section>
+        </div></div>
+
+        <!-- 처음 켰을 때 짧은 안내 -->
+        <section id="onboard" hidden>
+          <div class="onboard-head">
+            <span id="onboard-title" class="onboard-title"></span>
+            <button id="onboard-close" class="pane-btn close" title="닫기" aria-label="안내 닫기">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <ol class="steps">
+            <li><b>계정 추가</b><span>메뉴바의 '계정 추가'(+)를 누르세요.</span></li>
+            <li><b>로그인</b><span>플랫폼을 고르고, 열리는 창에서 그 계정으로 로그인하세요. 로그인 정보는 이 컴퓨터에만 저장돼요.</span></li>
+            <li><b>폰·웹으로 보기</b><span>필요하면 설정 › 폰·웹에서 켜세요.</span></li>
+          </ol>
+          <div class="onboard-actions">
+            <button id="onboard-add" class="btn primary small" type="button">계정 추가</button>
+            <button id="onboard-settings" class="btn ghost small" type="button">설정 열기</button>
+            <button id="onboard-ok" class="btn ghost small" type="button">확인</button>
+          </div>
+        </section>
+
+        <!-- 계정 칸들(격자) -->
+        <!-- 옆 칸(방)이 열려 있을 때의 계정 줄 목록(sidelist.js) — 그때는 #board를 숨김 -->
+        <div id="side-list" hidden></div>
+        <main id="board"></main>
+      </div>
+    </section>
+  </div>
+  <!-- 상태 표시줄 (0.6.2): 윈도우 탐색기·맥 파인더 테마에서만 보임 — 계정 수 · 작업 중 · 갱신 -->
+
+  <!-- 메뉴 (한 개를 돌려 씀) -->
+  <div id="menu" class="menu" role="menu" hidden></div>
+  <!-- 보기 조절 판(윗줄 '보기 조절' 단추) — 세 줄 모두 '이름 · − · 값 · +' 꼴. 값은 누를 때마다 한 칸씩(끌기 막대 없음, 12-13 13:42) -->
+  <!-- 알림 판(윗줄 '알림' 단추 아래) — 온 알림이 새것부터 쌓임. 내용은 alerts.js가 채움 -->
+  <div id="alert-pop" class="menu alert-pop" role="dialog" aria-label="알림" hidden>
+    <div class="ap-head"><b>알림</b><span class="ap-sub" id="ap-sub"></span><button type="button" class="ap-clear" id="ap-clear">모두 지우기</button></div>
+    <div class="ap-list" id="ap-list"></div>
+  </div>
+  <div id="view-pop" class="menu view-pop" role="group" aria-label="보기 조절" hidden>
+    <div id="cs-pop" class="view-row" role="group" aria-label="칸 크기" title="계정 칸의 크기 (Ctrl + 휠 · Ctrl + 0 자동)">
+      <span class="cs-k">칸 크기</span>
+      <input type="range" id="cs-range" min="60" max="200" step="5" value="100" aria-label="칸 크기 배율" hidden>
+      <button id="cs-dec" class="cs-step" type="button" aria-label="칸 작게">−</button>
+      <span id="cs-val" class="cs-val">100%</span>
+      <button id="cs-inc" class="cs-step" type="button" aria-label="칸 크게">+</button>
+      <button id="cs-auto" class="cs-auto" type="button" title="한 줄 칸 수에 맞춰요 (Ctrl + 0)">자동</button>
+    </div>
+    <div class="view-row" role="group" aria-label="한 줄 칸 수" title="한 줄에 놓을 계정 칸 수">
+      <span class="cs-k">한 줄</span>
+      <button id="row-dec" class="cs-step" type="button" aria-label="한 줄 칸 수 줄이기">−</button>
+      <span class="cs-val"><b id="row-n-v">5</b>칸</span>
+      <button id="row-inc" class="cs-step" type="button" aria-label="한 줄 칸 수 늘리기">+</button>
+    </div>
+    <!-- 창 크기(12-18) — 칸 크기와 따로. 칸에 맞춤: 창이 칸을 따라 늘고 줄어듦 /
+         고정: 지금 창 크기를 지킴(창 가장자리를 끌어도 고정이 됨). layout.js setWinSizeMode · syncWinSizePick -->
+    <div class="view-row pick" role="group" aria-label="창 크기" title="창 크기를 칸에 맞출지, 지금 크기로 둘지">
+      <span class="cs-k">창 크기</span>
+      <button id="win-fit" class="cs-auto" type="button" title="창을 지금 칸에 딱 맞춰요. 계정을 더하거나 빼도 따라 늘고 줄어요">칸에 맞춤</button>
+      <button id="win-fix" class="cs-auto" type="button" title="지금 창 크기를 그대로 둬요. 창 가장자리를 끌어도 이렇게 돼요">고정</button>
+    </div>
+    <!-- 세션 개수(12-13 17:33) — 설정 › 세션의 '세션 개수'와 같은 값 -->
+    <div class="view-row" role="group" aria-label="세션 개수" title="칸마다 표시할 세션 수 (넘치면 '더보기')">
+      <span class="cs-k">세션</span>
+      <button id="sess-dec" class="cs-step" type="button" aria-label="세션 개수 줄이기">−</button>
+      <span class="cs-val"><b id="sess-n-v">5</b>개</span>
+      <button id="sess-inc" class="cs-step" type="button" aria-label="세션 개수 늘리기">+</button>
+    </div>
+    <!-- 세션 쌓기(12-16 01:22) — 옆에 연 세션 칸을 옆으로 나란히 / 아래로 쌓기(panes-sync.js setRoomStack · 설정 roomStack) -->
+    <div class="view-row pick" role="group" aria-label="세션 쌓기" title="옆에 연 세션을 놓는 방향">
+      <span class="cs-k">세션 쌓기</span>
+      <button id="stack-h" class="cs-auto" type="button" title="세션을 옆으로 나란히 놓아요">옆으로</button>
+      <button id="stack-v" class="cs-auto" type="button" title="세션을 위에서 아래로 쌓아요" data-i18n="seg|아래로">아래로</button>
+    </div>
+    <div id="op-pop" class="view-row" role="group" aria-label="투명도" title="계정 칸 바탕이 비치는 정도 (글씨는 그대로)">
+      <span class="cs-k">투명도</span>
+      <input type="range" id="op-range" min="0" max="70" step="5" value="0" aria-label="투명도" hidden>
+      <button id="op-dec" class="cs-step" type="button" aria-label="투명도 낮추기">−</button>
+      <span id="op-val" class="cs-val">0%</span>
+      <button id="op-inc" class="cs-step" type="button" aria-label="투명도 높이기">+</button>
+    </div>
+  </div>
+
+  <!-- 원본 보기 / 확인 창 -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><span id="modal-title"></span><button id="modal-close" class="icon-btn" aria-label="닫기">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button></div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="i18n-en.js"></script>          <!-- 영어 사전(한국어 원문 → 영어) -->
+  <script src="i18n.js"></script>             <!-- 화면 글 언어: T() · HTML 글 바꾸기(?lang=en) — util.js보다 먼저 -->
+  <script src="util.js"></script>
+  <script src="logo-art.js"></script>         <!-- PitwAll 글자 로고 SVG(tools/logo/build.py가 만듦) — app.js · settings-render.js가 씀 -->
+  <script src="cards.js"></script>            <!-- 계정 칸 짜기 · 칸마다 값 · Higgsfield 계산(시험이 이 파일에서 읽음) -->
+  <script src="cards-meters.js"></script>     <!-- 한도 그림(막대 · 동그라미) -->
+  <script src="cards-setup.js"></script>      <!-- 처음 준비 안내(안티그래비티 · OpenClaw) -->
+  <script src="cards-higgs.js"></script>      <!-- Higgsfield 묶음 -->
+  <script src="cards-api.js"></script>        <!-- 이름·값 줄 · 듀엣 · 구독 · API -->
+  <script src="cards-sessions.js"></script>   <!-- 세션 목록 · 열기 동작 -->
+  <script src="sidelist.js"></script>
+  <script src="layout.js"></script>
+  <script src="drag.js"></script>
+  <script src="panes.js"></script>            <!-- 칸 짜기 · 허브 너비 · 쌓기 · 나눔선 -->
+  <script src="panes-rooms.js"></script>      <!-- 방 열기 · 닫기 · 접기 · 접은 목록 -->
+  <script src="panes-sync.js"></script>       <!-- main에 알리기 · 메뉴 가리기 · 방 소식 -->
+  <script src="panes-fit.js"></script>        <!-- 창이 좁아지면 세션을 저절로 접고 되펴기 -->
+  <script src="settings.js"></script>         <!-- 테마 · 윗줄 · 설정 판 열기 · 저장 -->
+  <script src="settings-lists.js"></script>   <!-- 위젯 화면 차례 · 계정 목록 · 알림 종류 -->
+  <script src="settings-render.js"></script>  <!-- 상태 → 판의 값 -->
+  <script src="settings-svc.js"></script>     <!-- 서비스 탭 · 계정별 값 -->
+  <script src="settings-init.js"></script>    <!-- 탭 · 단추 연결 -->
+  <script src="settings-tools.js"></script>   <!-- 환경 점검 · AI 연결 · 처음 안내 -->
+  <script src="app.js"></script>              <!-- 상태 · 판 · 위 줄 · 이름 고치기 -->
+  <script src="app-menu.js"></script>         <!-- 메뉴들 -->
+  <script src="alerts.js"></script>           <!-- 윗줄 '알림' 단추 · 온 알림 판 -->
+  <script src="app-modal.js"></script>        <!-- 작은 창 · 의견 · 업데이트 -->
+  <script src="app-init.js"></script>         <!-- 시작(init) — 맨 마지막 -->
+</body>
+</html>

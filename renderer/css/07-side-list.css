@@ -1,0 +1,80 @@
+/*
+ * css/07-side-list.css — 옆 칸 모드의 계정 줄 목록(#side-list): 방(세션)을 옆에 연 동안 허브 칸이 칸 격자 대신 보이는 좁은 목록.
+ *   줄 하나 = 계정 하나: 점 · 이름 · 서비스/요금제 | 값 | 작업 중 | 꺾쇠. 펼친 줄 아래에 세션 목록(칸 격자와 같은 .sess 줄).
+ *   싣는 곳: renderer/index.html — 일곱째(06-card-higgs 다음). 그리는 곳은 sidelist.js, 바꾸는 때는 panes.js(body.side-list).
+ *   조심
+ *   - 세션 줄 · 생성물 줄 · 바로가기 단추는 05-card · 06-card-higgs의 규칙을 그대로 쓰고, 여기서 목록에 맞게 덮는다(그래서 그 뒤에 실음).
+ *   - 좁을 때의 줄임은 목록 폭(container side)을 따른다 — 허브 칸 240px = 목록 196px가 가장 좁은 꼴.
+ */
+
+/* ── 목록 틀 ── */
+body.side-list #board { display: none; }
+#side-list { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; }
+#side-list[hidden] { display: none; }
+#side-list { container: side / inline-size; }
+
+/* ── 줄(글자 크기는 세 단계만: 이름 13px · 값 12.5px · 이름표 11px, 꼬리표 10.5px) ── */
+.sl-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
+.sl-row.open { border-color: var(--line-strong); }
+.sl-head {
+  display: flex; flex-direction: column; gap: 5px; padding: 8px 12px 9px; cursor: pointer; min-width: 0; border-radius: var(--radius-sm);
+}
+.sl-head:hover { background: var(--hover); }
+.sl-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 윗줄: 점 · 이름 · 꼬리표 …… 작업 중 · 꺾쇠 */
+.sl-top { display: flex; align-items: center; gap: 7px; min-width: 0; height: 18px; }
+.sl-top > .dot { flex: 0 0 auto; }
+/* 상태 점이 글 가운데보다 3.5px 아래였음 — .dot의 margin-top: 7px(칸 머리용)이 따라 들어옴 */
+.sl-top > .dot { margin-top: 0; }
+.sl-name {
+  flex: 0 1 auto; min-width: 40px; font-size: 13px; font-weight: 650; line-height: 18px; letter-spacing: -0.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sl-top > .svc { flex: 0 0 auto; }
+/* 요금제는 꼬리표 상자 없이 흐린 글로 */
+.sl-plan {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 16px; color: var(--text-3); white-space: nowrap;
+}
+.sl-note { flex: 0 0 auto; font-size: 11px; color: var(--text-3); }
+.sl-run { flex: 0 0 auto; margin-left: auto; }
+.sl-chev {
+  flex: 0 0 auto; width: 6px; height: 6px; margin: 0 3px 0 6px;
+  border-right: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: rotate(-45deg); transition: transform .15s;
+}
+.sl-top > .sl-chev:not(.sl-run + .sl-chev) { margin-left: auto; }
+.sl-row.open .sl-chev { transform: rotate(45deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .sl-chev { transition: none; } }
+/* 아랫줄: 값 — '이름 값'을 왼쪽부터 나란히(막대 없음 — 12-16 02:07) */
+.sl-meters { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; min-width: 0; }
+.sl-m { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
+.sl-ml { font-size: 11px; line-height: 16px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-mv { font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sl-mv.zero { color: var(--text-3); font-weight: 500; }
+.sl-mv.lv3 { color: var(--lv3); } .sl-mv.lv4 { color: var(--lv4); }   /* 색은 많이 쓴 값에만 */
+.sl-recent { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; min-width: 0; }
+/* 고르기 이름표(sidelist.js sidePick) — button.pick이 글꼴 · 색을 물려받게 해 둔 것(09-menu.css)을 이름표(.sl-ml) 꼴로 되돌림 */
+button.sl-ml.pick { font-size: 11px; line-height: 16px; color: var(--text-3); }
+button.sl-ml.pick:hover { color: var(--accent); }
+
+/* ── 펼친 줄 아래 ── */
+.sl-body { padding: 0 12px 10px; min-width: 0; }
+.sl-body > .block { border-top: 1px solid var(--line); padding-top: 9px; }
+#side-list .sess-list { flex: 0 0 auto; min-height: 0; }   /* 남는 높이를 채우지 않고 줄 수만큼만(더보기는 그대로) */
+#side-list .sess-empty { min-height: 0; }
+.sl-empty { display: flex; align-items: center; gap: 8px; padding: 8px 2px; font-size: 12px; color: var(--text-3); }
+/* Higgsfield 바로가기(sidelist.js sideHiggsLinks) — 칸 격자의 바로가기와 같은 버튼, 한 줄에 나란히(넘치면 다음 줄) */
+.sl-links { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; padding-top: 1px; }
+.sl-links .hg-link { height: 20px; line-height: 18px; padding: 0 7px; }
+
+/* ── 목록이 가장 좁을 때(허브 칸 240px = 목록 196px) ── */
+/* 계정 줄의 '>'가 칸 밖으로 나갔음 → 틈 · 화살표 여백 · 이름 최소 폭을 줄이고 요금제 글은 뺌(서비스 라벨은 줄이지 않음) */
+@container side (max-width: 220px) {
+  .sl-top { gap: 5px; }
+  .sl-chev { margin: 0 1px 0 2px; }
+  .sl-name { min-width: 30px; }
+  .sl-plan { display: none; }
+}
+/* 세션 줄의 종류 라벨('코워크' 등)을 빼 제목 자리를 냄 — 제목이 19~23px(한두 글자)만 남았음 */
+@container side (max-width: 220px) { .sess .kind { display: none; } }
+/* Higgsfield 생성물 줄: 오른쪽 글자 버튼('프롬프트' · '열기')을 빼 제목 자리를 냄(제목 23px → 줄을 누르면 열리는 것은 그대로) */
+@container side (max-width: 220px) { .hg-acts { display: none; } }

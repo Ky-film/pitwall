@@ -1,0 +1,129 @@
+{
+ "at": "2026-12-15",
+ "basis": "작업자가 12-15에 종합(23:34): ① Higgsfield 모델 고르기 창의 차례(그쪽이 앞에 내세우는 모델) ② Artificial Analysis 아레나 점수(영상 text-to-video · 이미지 text-to-image, 12-15 읽음) ③ 출시 시기 ④ Higgsfield 도움말의 추천(영상 Seedance · 이미지 Soul · Nano Banana). 실제 사용량 통계는 공개된 것이 없어 쓰지 못함. 표에 새 모델이 생기면 이 목록 뒤에 붙음 — 차례를 바꾸려면 이 파일만 고치면 됨.",
+ "video": [
+  "Seedance 2.5",
+  "Happy Wan",
+  "Kling 4.5 Preview",
+  "Kling 4.0",
+  "Seedance 2.0 Fast",
+  "MiniMax H3",
+  "Gemini Omni Flash 1.2",
+  "Wan 3.0 Prime",
+  "Seedance 2.5 Flash",
+  "Happy Wan Prime",
+  "MAGI-2",
+  "MiniMax H3 Max",
+  "FLUX.3 Video",
+  "Kling 4.0 Flash",
+  "Seedance 2.0",
+  "FLUX 3.1 Video",
+  "Seedance 2.5 Draft",
+  "Seedance 2.0 Mini",
+  "MiniMax H3 Highspeed",
+  "MiniMax H3 Lite",
+  "Grok Imagine 1.5",
+  "Grok Imagine 1.5 Lite",
+  "HappyHorse"
+ ],
+ "image": [
+  "GPT Image 2.6 Sunburst",
+  "Nano Banana 3",
+  "Seedream 5.5",
+  "GPT Image 2.6 Flare",
+  "Higgsfield Soul",
+  "Nano Banana 2.1",
+  "FLUX 3.1 Image",
+  "Kling Image 4.0",
+  "Nano Banana Pro",
+  "GPT Image 2.5 Sunburst",
+  "GPT Image 2.5 Flare",
+  "GPT Image 2",
+  "Grok Imagine 2.0",
+  "Nano Banana 2",
+  "FLUX 3 Image",
+  "Nano Banana 2 Lite",
+  "Seedream 5.0 Pro",
+  "MiniMax H3 Image",
+  "Ideogram 4.6",
+  "Recraft V4.1",
+  "Ideogram 4.5",
+  "Ideogram Vector 1.0",
+  "Ideogram 4.5 Precise Edit",
+  "Seedream 5.0 Flash",
+  "FLUX.2 Pro",
+  "FLUX.2 Max",
+  "FLUX.2 Flex",
+  "Flux Kontext Max",
+  "Seedream 4.0",
+  "Nano Banana",
+  "GPT Image 1.5",
+  "Grok Imagine",
+  "Z-Image",
+  "Kling O1",
+  "WAN 2.2",
+  "Recraft V4.1 Utility",
+  "Recraft V4 Styles",
+  "Multi Reference",
+  "Higgsfield Face Swap",
+  "Higgsfield Character Swap"
+ ],
+ "families": [
+  [
+   "Seedance",
+   "^seedance"
+  ],
+  [
+   "Wan",
+   "^(happy ?wan|wan |happyhorse)"
+  ],
+  [
+   "Kling",
+   "^kling"
+  ],
+  [
+   "GPT Image",
+   "^gpt image"
+  ],
+  [
+   "Nano Banana",
+   "^nano banana"
+  ],
+  [
+   "Seedream",
+   "^seedream"
+  ],
+  [
+   "Higgsfield",
+   "^higgsfield"
+  ],
+  [
+   "MiniMax",
+   "^minimax"
+  ],
+  [
+   "Gemini",
+   "^gemini"
+  ],
+  [
+   "MAGI",
+   "^magi"
+  ],
+  [
+   "FLUX",
+   "^flux"
+  ],
+  [
+   "Grok",
+   "^grok"
+  ],
+  [
+   "Ideogram",
+   "^ideogram"
+  ],
+  [
+   "Recraft",
+   "^recraft"
+  ]
+ ]
+}

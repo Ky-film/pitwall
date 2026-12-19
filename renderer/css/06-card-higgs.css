@@ -1,0 +1,144 @@
+/*
+ * css/06-card-higgs.css — Higgsfield 칸 속: '만들 수 있는 횟수' · 모델 줄 · 생성물 목록 · 바로가기 · 최근 사용량 줄 · 줄 빼기(×).
+ *   싣는 곳: renderer/index.html — 여섯째(05-card 다음). 그리는 곳은 cards-higgs.js higgs*Block · higgsGenRow.
+ *   조심
+ *   - 칸 공통 규칙(.kv · .block · .more-btn · .go-btn)은 05-card.css — 여기는 그것을 덮는 Higgsfield 몫이라 그 뒤에 싣는다.
+ *   - 생성물 줄의 면 색 · 모서리는 themes.css의 세션 상자 변수(--t-sess-*)를 같이 씀.
+ *   - 옆 칸 모드에서 좁을 때 .hg-acts를 빼는 규칙은 07-side-list.css에 있다(이 파일의 .hg-acts를 덮음).
+ */
+
+/* ── '만들 수 있는 횟수' · 모델 줄 ── */
+/* 아래 여백: 맥 꼴은 묶음이 둥근 상자라 마지막 줄이 잘리지 않게 */
+.kv-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-bottom: 5px;
+  font-size: 11px; line-height: 16px; color: var(--text-3, var(--text-2));
+}
+.kv-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-btn { flex: 0 0 auto; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 11px; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn:disabled { color: var(--text-3, var(--text-2)); cursor: default; text-decoration: none; }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.kv.kv-model .k { width: auto; flex: 1 1 0; min-width: 0; font-size: 11.5px; color: var(--text-2); }
+.kv.kv-model .x { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 생성물 목록(12-15 22:06) ── */
+/* 두 줄짜리 줄: 썸네일 | 프롬프트 / 모델 · 조건 · 걸린 시간 | 크레딧 / 언제 | 글자 버튼('프롬프트' · '열기') */
+.hg-now {
+  display: flex; align-items: baseline; gap: 5px; margin: 0 0 4px;
+  font-size: 11px; line-height: 16px; color: var(--text-3, var(--text-2)); white-space: nowrap; overflow: hidden;
+}
+.hg-now-k { margin-right: 2px; }
+.hg-now b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hg-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hg-row {
+  position: relative; display: flex; align-items: center; gap: 8px; flex: 0 0 42px; height: 42px; min-width: 0; border-radius: var(--radius-xs);
+}
+.hg-thumb {
+  flex: 0 0 36px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 6px; object-fit: cover;
+  border: 1px solid var(--line); background: var(--hover);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; color: var(--text-3, var(--text-2)); user-select: none;
+}
+.hg-thumb .spin { margin: 0; }
+html[lang=en] .hg-thumb.none { white-space: nowrap; overflow: hidden; font-size: 8.5px; letter-spacing: -.1px; }   /* 영어판: 'Feature'가 작은 칸에서 두 줄로 깨지지 않게(12-19) */
+html[lang=en] #board.small .hg-thumb.none { font-size: 7.5px; }
+.hg-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hg-t { font-size: 11.5px; line-height: 16px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hg-s {
+  font-size: 10.5px; line-height: 15px; color: var(--text-3, var(--text-2)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hg-row.making .hg-s { color: var(--text-2); }
+.hg-side {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hg-c { font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--text); min-height: 16px; }
+.hg-c.word { font-weight: 500; color: var(--text-2); font-size: 11px; }   /* 무제한 · 무료 */
+.hg-w { font-size: 10.5px; line-height: 15px; color: var(--text-3, var(--text-2)); min-height: 15px; }
+/* 글자 버튼 묶음(12-16 05:30 — 16px · 10.5px에서 줄임) */
+.hg-acts { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 2px; }
+/* 글자 버튼('프롬프트' · '열기') — 세션 줄의 '이동'(.go-btn)과 같은 꼴 */
+.hg-act.go-btn {
+  height: 14px; line-height: 12px; padding: 0 4px; font-size: 9.5px; letter-spacing: -.01em; text-align: center; white-space: nowrap;
+}
+.hg-act.done { color: var(--low, var(--text)); border-color: currentColor; }
+/* 오른쪽 클릭 메뉴로 복사했는데 '프롬프트' 단추가 없는 줄 — 줄 바탕을 잠깐 물들여 됐다고 알림(12-19) */
+.hg-row.done { box-shadow: inset 0 0 0 1px var(--low, var(--accent)); }
+.hg-row.fail { box-shadow: inset 0 0 0 1px var(--high, #d33); }
+.hg-act.fail { color: var(--high, var(--text)); border-color: currentColor; }
+.hg-empty { padding: 6px 0; }
+/* 작은 칸(#board.small — 칸 크기 70 · 80 · 85%)의 생성물 줄: 제목 자리가 모자라 'A s…'처럼 잘림(12-17 노트북 실물, 2칸 · 세션 오른쪽).
+   → 썸네일과 틈을 줄이고, 글자 버튼('프롬프트' · '열기')은 그 줄에 마우스를 올리거나 자판으로 들어갔을 때만 보임. 큰 칸은 그대로 늘 보임.
+   12-17 에 */
+#board.small .hg-row { gap: 6px; }
+#board.small .hg-thumb { flex-basis: 30px; width: 30px; height: 30px; }
+/* display:none이 아니라 자리만 뺌 — 자판(Tab)으로는 여전히 들어갈 수 있고, 들어가면 :focus-within으로 다시 보임 */
+#board.small .hg-row:not(:hover):not(:focus-within) > .hg-acts { position: absolute; right: 0; opacity: 0; pointer-events: none; }
+/* (큰 칸에도) 버튼을 줄에 올렸을 때만 보이게 하는 안(제목 자리 52px → 107px)은 고르지 않았음(12-16 화면 검수 중2 — 주인이 정할 것):
+   .hg-row:not(:hover):not(:focus-within) > .hg-acts { display: none; } */
+/* 세션 목록 모양이 '상자'면 생성물 줄도 같은 가라앉은 면에 담음(면 색 · 모서리는 꼴마다 — themes.css 3-5) */
+html:not([data-sess="plain"]) .hg-list {
+  background: var(--t-sess-bg); border-radius: var(--t-sess-r); padding: 3px var(--t-sess-pr, 4px) 3px 6px;
+}
+/* 줄 사이 선: 그림자로 그으면 유리 테마에서 알약 모서리(--radius-xs: 999px)를 따라 휨 → 곧은 선(::after)으로 */
+html:not([data-sess="plain"]) .hg-row + .hg-row { box-shadow: none; }
+html:not([data-sess="plain"]) .hg-row + .hg-row::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -1.5px; height: 1px; background: var(--t-sess-sep); pointer-events: none;
+}
+
+/* ── 줄에 올리면 뜨는 ×(모델 줄 · 생성물 줄을 칸에서 빼기 — 12-15 22:51) ── */
+.row-x {
+  display: none; flex: 0 0 auto; width: 16px; height: 16px; padding: 0; align-items: center; justify-content: center;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface-2); color: var(--text-2); cursor: pointer;
+}
+.row-x:hover { color: var(--text); border-color: var(--accent); }
+.row-x:focus-visible { display: inline-flex; outline: 2px solid var(--accent); outline-offset: 1px; }
+.kv.has-x:hover .row-x { display: inline-flex; align-self: center; margin-left: 2px; }   /* 줄 끝에 끼어듦 — 숫자는 그대로, 이름이 그만큼 줄어듦 */
+.hg-row .row-x { position: absolute; left: -4px; top: -1px; }
+.hg-row:hover .row-x { display: inline-flex; }
+.head-link { margin-left: 8px; font-weight: 400; }
+
+/* ── 바로가기 줄(작은 단추 셋 — 좁으면 줄바꿈) ── */
+.hg-links { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.hg-link {
+  flex: 0 1 auto; min-width: 0; height: 22px; padding: 0 8px; font: inherit; font-size: 11px; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--btn-bg, transparent); color: var(--text-2); cursor: pointer;
+}
+.hg-link:hover { border-color: var(--accent); color: var(--text); }
+.hg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ── 최근 사용량 줄: [N 동안 생성 개수](누르면 구간 고르기) [+] ……… 값 ── */
+.kv.hg-recent button.k { background: none; border: 0; padding: 0; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+.kv.hg-recent .v { margin-left: auto; }
+/* 이름 바로 오른쪽의 + (같은 종류 줄 더하기), 값은 줄 끝 */
+.kv.kv-model.hg-recent .k { flex: 0 1 auto; width: auto; }
+.kv.hg-recent .hg-add {
+  flex: 0 0 16px; width: 16px; height: 16px; margin-left: 2px; padding: 0; border: 0; border-radius: 4px; background: none;
+  color: var(--text-3); font: inherit; font-size: 13px; line-height: 14px; text-align: center; cursor: pointer;
+}
+.kv.hg-recent .hg-add:hover:not(:disabled) { background: var(--hover); color: var(--accent); }
+.kv.hg-recent .hg-add:disabled { opacity: .25; cursor: default; }
+.kv.hg-recent .hg-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 바로가기 묶음: 머리 아래 단추 줄 */
+.block > .hg-links { margin: 2px 0 0; }
+
+/* ── 모델 줄: 숫자 열 · 덧붙임 열을 묶음 안에서 세로로 맞춤(이름 폭이 최대 16px 줄어듦 — 12-16 05:30 시안에서 고름, 3 나) ── */
+/*   이름 열의 바닥 66px(.kv .k 기본 폭과 같음): 바닥이 0이면 좁은 단(두 단 Higgsfield 칸의 왼쪽 단 등)에서 auto 열인 조건 글이 먼저
+ *   자리를 다 가져가 이름이 34px까지 눌렸다 — 바닥을 주면 남는 폭이 모자랄 때 조건 글(.x, min-width 0)이 줄며 말줄임된다.
+ *   min(…, 40%)는 아주 좁은 묶음에서 바닥 자체가 넘치지 않게. 넓은 칸은 이름 열이 이미 66px보다 넓어 모양이 같다. */
+.block:has(> .kv.kv-model:not(.hg-recent)) {
+  display: grid; grid-template-columns: minmax(min(66px, 40%), 1fr) auto auto; column-gap: 6px; row-gap: 5px;
+}
+.block:has(> .kv.kv-model:not(.hg-recent)) > * { grid-column: 1 / -1; }
+.block:has(> .kv.kv-model:not(.hg-recent)) > .kv.kv-model { display: grid; grid-template-columns: subgrid; position: relative; }
+.kv.kv-model:not(.hg-recent) > .v, .kv.kv-model:not(.hg-recent) > .x { text-align: right; }
+.block:has(> .kv.kv-model:not(.hg-recent)) > .more-btn { justify-self: start; }
+.block:has(> .kv.kv-model:not(.hg-recent)) > .more-btn.fold-btn { justify-self: end; }
+/* '만들 수 있는 횟수'의 덧붙임 글: 넓으면 '1080p 5초 · 80', 묶음이 좁으면(두 단 칸의 왼쪽 단 등) '80 크레딧'만 — 조건은 풍선말에.
+   조건이 다 들어가려면 이름 66 + 숫자 45 + 조건 95 + 틈 12px이 있어야 해서 230px에서 바꿈 */
+.hg-make { container: make / inline-size; }
+.hg-make .mk-short { display: none; }
+@container make (max-width: 230px) {
+  .hg-make .mk-full { display: none; }
+  .hg-make .mk-short { display: inline; }
+}
+.kv.kv-model.has-x:hover > .row-x { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }

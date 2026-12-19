@@ -1,0 +1,643 @@
+/*
+ * themes.css — AI 허브 테마: 꼴(data-look) 둘 × 밝기(data-mode) 둘 = 네 가지(윈도우 · 맥 꼴은 12-16에 뺌).
+ *   <html data-look="basic|glass" data-mode="light|dark">  (+ class="glass-native" · data-sess="box|plain" · data-mono)
+ *   싣는 곳: 허브 renderer/index.html — css/ 열한 파일 다음, 맨 끝(같은 무게의 규칙은 나중 것이 이김 — 꼴별 꾸밈이 부품 규칙을 이기게).
+ *           위젯 widget.html · widget-higgs.html, 계정 창 roomwin.html — 맨 앞(그 창의 CSS가 이 변수를 씀).
+ *
+ * 읽는 차례
+ *   1. 값(변수) — :root = 기본 · 어둡게(0.5.9 그대로), 그다음 나머지
+ *   2. 모든 꼴 공통 — 부드러운 반응, 테마 바꿀 때 전환, 끌기 자리
+ *   3. 꼴마다 꾸밈 — 유리(기본은 변수만 — 0.5.9 모습을 그대로 두려고) · 3-5 세션 목록 모양 · 3-4 체크 · 밀기막대
+ *   4. 움직임 줄이기
+ *   그 뒤: 밝은 유리 다듬기 · 세션 줄(이름이 먼저) · 허브 칸 투명도 · 동그라미 게이지 · 작은 칸의 세션 줄
+ *
+ * 약속서 2절의 변수 말고 덤으로 둔 변수(쓰면 0.5.9와 정확히 같아짐, 안 써도 됨):
+ *   --bar-symbol     윈도우 단추 기호 색(applyTheme의 symbol로 보냄)
+ *   --btn-bg / --btn-hover   글자 단추(.btn·.mini-btn·.go-btn) 바탕
+ *   --modal-bg       작은 창 바탕(0.5.9는 #1c1c1c)
+ *   --danger         지우기 같은 위험 글자
+ *   --custom-fg      내가 이름 지은 세션 제목 글자
+ *   --warn-btn-bg/fg, --err-btn-bg/fg   띠 안 단추
+ *   --add-line / --add-line-hover        계정 추가 칸 점선
+ * 'look' 안에서만 쓰는 값은 --t- 로 시작한다(꾸밈 규칙 전용, 화면 쪽은 몰라도 됨).
+ * 조심: 긴 data: 주소 두 줄(--t-chev)은 값 하나라 펴지 않았다.
+ */
+
+/* ════════════════════════════════════════════════════════════
+   1. 값
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 기본 · 어둡게 = 0.5.9 색 그대로 ─────────────────────── */
+:root {
+  /* color-scheme은 일부러 안 건다: 걸면 체크·펼친 목록 모양이 0.5.9와 달라짐 */
+  --font: 'Pretendard', 'Segoe UI Variable', 'Malgun Gothic', sans-serif;
+
+  --bg: #121212;
+  --bar-bg: #121212;
+  --bar-solid: #121212;
+  --bar-symbol: #bdbdbd;
+  --surface: #1a1a1a;          /* 0.5.9 --col */
+  --surface-2: #222222;        /* 메뉴·입력칸 */
+  --modal-bg: #1c1c1c;
+  --line: #262626;             /* 0.5.9 --col-line */
+  --line-strong: #333333;      /* 메뉴·선택칸 테두리 */
+  --shadow: none;
+  --shadow-lift: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px #333333;
+  --track: #2a2a2a;
+  --hover: #242424;            /* 위 줄 아이콘 단추 올림, 방 단추 바탕 */
+  --press: #2e2e2e;            /* 메뉴 줄 올림 */
+  --btn-bg: #262626;           /* .mini-btn */
+  --btn-hover: #303030;
+
+  --text: #ededed;
+  --text-2: #b9b9b9;
+  --text-3: #8f8f8f;
+  --accent: #8ab4ff;
+  --accent-fg: #0c1424;
+  --accent-soft: #1f2c3d;      /* 0.5.9 .badge.unread 바탕 */
+  --danger: #f4877d;
+  --custom-fg: #d8d2ff;
+
+  --low: #5dcaa5;
+  --mid: #efa94a;
+  --high: #f06a5f;
+
+  --warn-bg: #2e2617;  --warn-fg: #f3d19c;  --warn-btn-bg: #3b3121;  --warn-btn-fg: #ffe3b3;
+  --err-bg: #301b19;   --err-fg: #f4b1aa;   --err-btn-bg: #42241f;   --err-btn-fg: #ffd0ca;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 5px;
+
+  --chip-ultra-bg: #2b2540;  --chip-ultra-fg: #b9adf5;
+  --chip-max-bg: #1f2c3d;    --chip-max-fg: #8ab4ff;
+  --chip-pro-bg: #1f3329;    --chip-pro-fg: #7fd6b0;
+  --chip-team-bg: #3a2c1c;   --chip-team-fg: #f0bd7a;
+  --kind-chat-bg: #2b2540;   --kind-chat-fg: #b9adf5;   /* 코워크 */
+  --kind-pc-bg: #1f2c3d;     --kind-pc-fg: #8ab4ff;     /* 코드·PC */
+  --kind-code-bg: #1f3329;   --kind-code-fg: #7fd6b0;   /* 코드·클라우드 */
+
+  --add-line: #333333;  --add-line-hover: #555555;
+  --slot: rgba(138, 180, 255, 0.08);
+  --blur: 0px;
+  --glass-a: 0.7;
+  --lv0: #5dcaa5;
+  --lv1: #a8d46c;
+  --lv2: #e9cf52;
+  --lv3: #efa94a;
+  --lv4: #f06a5f;
+}
+
+/* ── 기본 · 밝게 ─────────────────────────────────────────── */
+html[data-look="basic"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f5f5f6;               /* src/main/common.js guessBg가 처음 창을 칠하는 색과 같게 */
+  --bar-bg: #f5f5f6;
+  --bar-solid: #f5f5f6;
+  --bar-symbol: #3c3c3c;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --modal-bg: #ffffff;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --shadow: 0 1px 2px rgba(15, 15, 20, 0.04);
+  --shadow-lift: 0 16px 36px rgba(15, 15, 20, 0.16), 0 0 0 1px #d4d4d8;
+  --track: #ececef;
+  --hover: #ebebed;
+  --press: #f0f0f2;
+  --btn-bg: #f0f0f2;
+  --btn-hover: #e6e6e9;
+
+  --text: #18181b;
+  --text-2: #414148;
+  --text-3: #5d5d66;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-soft: #e8efff;
+  --danger: #c8322a;
+  --custom-fg: #4f3fb8;
+
+  --low: #0b8c61;
+  --mid: #c27000;
+  --high: #d9362b;
+
+  --warn-bg: #fdf3e1;  --warn-fg: #7a4a00;  --warn-btn-bg: #f6e2bd;  --warn-btn-fg: #5c3700;
+  --err-bg: #fdecea;   --err-fg: #a3261c;   --err-btn-bg: #f8d3ce;   --err-btn-fg: #7e1a12;
+
+  --chip-ultra-bg: #efebfd;  --chip-ultra-fg: #5a43c4;
+  --chip-max-bg: #e8efff;    --chip-max-fg: #1d55c9;
+  --chip-pro-bg: #e2f5ec;    --chip-pro-fg: #0f7653;
+  --chip-team-bg: #fcf0de;   --chip-team-fg: #8f5300;
+  --kind-chat-bg: #efebfd;   --kind-chat-fg: #5a43c4;
+  --kind-pc-bg: #e8efff;     --kind-pc-fg: #1d55c9;
+  --kind-code-bg: #e2f5ec;   --kind-code-fg: #0f7653;
+
+  --add-line: #d4d4d8;  --add-line-hover: #a1a1aa;
+  --slot: rgba(37, 99, 235, 0.07);
+  --lv0: #0b8c61;
+  --lv1: #5b9216;
+  --lv2: #a88300;
+  --lv3: #c86a00;
+  --lv4: #d9362b;
+}
+
+/* ── 유리 · 공통 ─────────────────────────────────────────── */
+html[data-look="glass"] {
+  --font: 'Pretendard', 'Segoe UI Variable', 'Malgun Gothic', sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 999px;
+  --blur: 18px;
+}
+
+/* ── 유리 · 어둡게 ───────────────────────────────────────── */
+html[data-look="glass"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #18191c;               /* 그러데이션을 못 그리는 곳의 대신 색 */
+  --bar-bg: #1d1e21;           /* 대신 쓰는 바탕일 때 위 줄은 불투명(윈도우 단추 줄과 이어지게) */
+  --bar-solid: #1d1e21;
+  --bar-symbol: #c4c6ca;
+  --surface: rgb(40 42 47 / var(--glass-a));
+  --surface-2: rgb(46 48 54 / min(1, calc(var(--glass-a) + 0.22)));
+  --modal-bg: rgb(40 42 47 / min(1, calc(var(--glass-a) + 0.22)));
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.30), 0 10px 28px rgba(0, 0, 0, 0.32);
+  --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.35), 0 26px 56px rgba(0, 0, 0, 0.55);
+  --track: rgba(0, 0, 0, 0.28);
+  --hover: rgba(255, 255, 255, 0.08);
+  --press: rgba(255, 255, 255, 0.13);
+  --btn-bg: rgba(255, 255, 255, 0.07);
+  --btn-hover: rgba(255, 255, 255, 0.12);
+
+  --text: #f3f4f6;
+  --text-2: #caced3;
+  --text-3: #aaafb6;
+  --accent: #7ab8ff;
+  --accent-fg: #07111e;
+  --accent-soft: rgba(122, 184, 255, 0.16);
+  --danger: #ff8f84;
+  --custom-fg: #cfd9ff;
+
+  --low: #62d6ae;
+  --mid: #f4b65c;
+  --high: #ff7b70;
+
+  --warn-bg: rgba(244, 182, 92, 0.15);  --warn-fg: #f7d8a4;  --warn-btn-bg: rgba(244, 182, 92, 0.22);  --warn-btn-fg: #ffe6bd;
+  --err-bg: rgba(255, 123, 112, 0.15);  --err-fg: #fbbcb4;   --err-btn-bg: rgba(255, 123, 112, 0.22);  --err-btn-fg: #ffd6d0;
+
+  --chip-ultra-bg: rgba(190, 178, 250, 0.16);  --chip-ultra-fg: #d3caff;
+  --chip-max-bg: rgba(122, 184, 255, 0.16);    --chip-max-fg: #b3d4ff;
+  --chip-pro-bg: rgba(98, 214, 174, 0.15);     --chip-pro-fg: #a5e8cf;
+  --chip-team-bg: rgba(244, 182, 92, 0.16);    --chip-team-fg: #f8d39c;
+  --kind-chat-bg: rgba(190, 178, 250, 0.16);   --kind-chat-fg: #d3caff;
+  --kind-pc-bg: rgba(122, 184, 255, 0.16);     --kind-pc-fg: #b3d4ff;
+  --kind-code-bg: rgba(98, 214, 174, 0.15);    --kind-code-fg: #a5e8cf;
+
+  --add-line: rgba(255, 255, 255, 0.18);  --add-line-hover: rgba(255, 255, 255, 0.38);
+  --slot: rgba(255, 255, 255, 0.06);
+
+  /* 유리 꾸밈 전용 */
+  --t-edge-hi: rgba(255, 255, 255, 0.17);     /* 왼쪽·위 테두리(빛 받는 쪽) */
+  --t-edge-lo: rgba(0, 0, 0, 0.34);           /* 오른쪽·아래 테두리 */
+  --t-sheen: rgba(255, 255, 255, 0.05);       /* 판 위쪽 은은한 윗빛 */
+  --t-window: radial-gradient(1200px 760px at 8% -12%, rgba(255, 255, 255, 0.11), transparent 62%),
+              radial-gradient(1000px 680px at 108% 112%, rgba(150, 165, 182, 0.13), transparent 60%),
+              linear-gradient(158deg, #2a2c30 0%, #17181b 52%, #1e2023 100%);
+  --t-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b9bdc4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --lv0: #62d6ae;
+  --lv1: #b2dc74;
+  --lv2: #f0d65c;
+  --lv3: #f4b05c;
+  --lv4: #ff7b70;
+}
+
+/* ── 유리 · 밝게 ─────────────────────────────────────────── */
+html[data-look="glass"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #e4e7eb;
+  --bar-bg: #eceef1;
+  --bar-solid: #eceef1;
+  --bar-symbol: #3a3d42;
+  --surface: rgb(255 255 255 / var(--glass-a));
+  --surface-2: rgb(255 255 255 / min(1, calc(var(--glass-a) + 0.2)));
+  --modal-bg: rgb(250 251 252 / min(1, calc(var(--glass-a) + 0.2)));
+  --line: rgba(20, 30, 45, 0.08);
+  --line-strong: rgba(20, 30, 45, 0.15);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(30, 40, 60, 0.07), 0 10px 26px rgba(30, 40, 60, 0.10);
+  --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(30, 40, 60, 0.10), 0 26px 56px rgba(30, 40, 60, 0.24);
+  --track: rgba(20, 30, 50, 0.09);
+  --hover: rgba(20, 30, 50, 0.055);
+  --press: rgba(20, 30, 50, 0.10);
+  --btn-bg: rgba(255, 255, 255, 0.6);
+  --btn-hover: rgba(255, 255, 255, 0.9);
+
+  --text: #111418;
+  --text-2: #333841;
+  --text-3: #4e545e;
+  --accent: #0b68d8;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(11, 104, 216, 0.11);
+  --danger: #c4291d;
+  --custom-fg: #3d3aa8;
+
+  --low: #0f9468;
+  --mid: #b86a00;
+  --high: #d4352a;
+
+  --warn-bg: rgba(230, 150, 30, 0.15);  --warn-fg: #6e4300;  --warn-btn-bg: rgba(255, 255, 255, 0.65);  --warn-btn-fg: #5a3600;
+  --err-bg: rgba(220, 60, 50, 0.12);    --err-fg: #9c2318;   --err-btn-bg: rgba(255, 255, 255, 0.65);   --err-btn-fg: #851a10;
+
+  --chip-ultra-bg: rgba(110, 85, 220, 0.11);  --chip-ultra-fg: #4f3bb2;
+  --chip-max-bg: rgba(11, 104, 216, 0.10);    --chip-max-fg: #0d58b8;
+  --chip-pro-bg: rgba(15, 148, 104, 0.11);    --chip-pro-fg: #0b6e4d;
+  --chip-team-bg: rgba(200, 120, 10, 0.12);   --chip-team-fg: #854d00;
+  --kind-chat-bg: rgba(110, 85, 220, 0.11);   --kind-chat-fg: #4f3bb2;
+  --kind-pc-bg: rgba(11, 104, 216, 0.10);     --kind-pc-fg: #0d58b8;
+  --kind-code-bg: rgba(15, 148, 104, 0.11);   --kind-code-fg: #0b6e4d;
+
+  --add-line: rgba(20, 30, 45, 0.20);  --add-line-hover: rgba(20, 30, 45, 0.40);
+  --slot: rgba(255, 255, 255, 0.45);
+
+  --t-edge-hi: rgba(255, 255, 255, 0.95);
+  --t-edge-lo: rgba(20, 30, 50, 0.13);
+  --t-sheen: rgba(255, 255, 255, 0.35);
+  --t-window: radial-gradient(1100px 720px at 8% -12%, rgba(255, 255, 255, 0.95), transparent 60%),
+              radial-gradient(1000px 680px at 108% 112%, rgba(140, 155, 175, 0.30), transparent 60%),
+              linear-gradient(158deg, #f1f2f5 0%, #dcdfe4 58%, #e6e9ed 100%);
+  --t-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23424852' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --lv0: #0e8a61;
+  --lv1: #528612;
+  --lv2: #957100;
+  --lv3: #c06600;
+  --lv4: #d4352a;
+}
+
+/* 유리 + 창이 진짜 유리(윈도우 11 아크릴·맥 비침)일 때: 창 바탕을 비우고 위 줄도 비친다.
+   main은 이때 윈도우 단추 줄을 '#00000000'(투명)으로 칠한다. --bar-solid는 그래도 불투명 값을 둔다. */
+html.glass-native[data-look="glass"] {
+  --bg: transparent;
+  --bar-bg: transparent;
+}
+html.glass-native[data-look="glass"][data-mode="dark"] {
+  --bar-solid: #202020;        /* 아크릴 어두운 바탕의 평균쯤 */
+  --surface: rgb(44 46 51 / var(--glass-a)); /* 12-11 21:06 → 0.78배 깎던 것 없앰(100%면 완전히 또렷) */
+}
+html.glass-native[data-look="glass"][data-mode="light"] {
+  --bar-solid: #f3f3f3;
+  /* 밝은 아크릴은 뒤 바탕화면이 어두우면 회색으로 가라앉는다 → 창 유리에 바로 놓이는 글자를 한 단 진하게 */
+  --text-2: #2b3038;
+  --text-3: #414750;
+  --low: #0b7d57;
+  --mid: #9c5a00;
+  --track: rgba(20, 30, 50, 0.12);
+  --lv0: #0a7553;  --lv1: #47760f;  --lv2: #836300;  --lv3: #a35200;  --lv4: #bb2a20;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   2. 모든 꼴 공통
+   ════════════════════════════════════════════════════════════ */
+
+/* 마우스 올림·누름이 매끄럽게(140ms). :where()라 무게가 0 → 화면 쪽 transition 규칙이 있으면 그것이 이긴다.
+   .col은 넣지 않는다(끌기 때 transform 전환을 덮지 않으려고). */
+:where(.icon-btn, .btn, .go-btn, .mini-btn, .menu button, select, input, .plan, .sess, .pane-head, .divider, .notice button) {
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease,
+              box-shadow 140ms ease, opacity 140ms ease;
+}
+
+/* 끌 때 '여기 들어가요' 자리 — 크기는 화면이 정하고, 색·선만 */
+.slot {
+  background: var(--slot);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius);
+}
+/* 끌어 올린 칸 — 그림자를 띄움(움직임·기울임은 화면이 transform으로) */
+.col.lifting {
+  box-shadow: var(--shadow-lift);
+  border-color: var(--line-strong);
+  cursor: grabbing;
+}
+
+/* 키보드로 옮겨 다닐 때 보이는 테두리 */
+:where(.icon-btn, .btn, .go-btn, .mini-btn, .menu button, select, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   3-1. 유리
+   창 유리(바탕) → 떠 있는 판(계정 칸·설정·작은 창) → 둥근 단추·메뉴
+   흐림은 판에만 건다(창 전체 CSS 흐림은 GPU 없으면 매우 느림).
+   ════════════════════════════════════════════════════════════ */
+
+/* 창 유리: 대신 쓰는 바탕(무채색 그러데이션). 진짜 유리일 땐 비운다. */
+html[data-look="glass"] body {
+  background: var(--t-window);
+  background-color: var(--bg);
+  background-attachment: fixed;
+}
+html.glass-native[data-look="glass"],
+html.glass-native[data-look="glass"] body {
+  background: transparent;
+}
+
+/* 떠 있는 판: 왼쪽 위가 밝고 오른쪽 아래가 어두운 테두리 + 안쪽 윗빛 + 그림자 */
+html[data-look="glass"] :is(.col, #settings, .modal-box) {
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--t-sheen), transparent 38%);
+  border: 1px solid;
+  border-color: var(--t-edge-hi) var(--t-edge-lo) var(--t-edge-lo) var(--t-edge-hi);
+  box-shadow: var(--shadow);
+}
+/* 뒤 흐림은 다른 것 위에 떠 있는 판에만: 설정 판 · 작은 창 · 끌어서 든 칸.
+   제자리에 놓인 칸은 뺌(12-16 성능 — 12-15 22:59):
+   칸 뒤에는 창 바탕(매끈한 무채색 그러데이션)뿐이라 흐려도 같은 그림인데, 칸마다 흐림 한 겹을 따로 그려야 해서
+   칸 수만큼 무거워졌음(칸이 미끄러지거나 칸 안의 도는 원이 돌 때마다 다시 흐림).
+   잰 값(유리 · 어둡게/밝게, 1300×800): 끄기 전·후 그림의 차이는 색 값 1/255 — 눈으로는 같음. 칸만 띄우기에서는 원래 꺼져 있었음(css/10-float.css html.float). */
+html[data-look="glass"] :is(.col.lifting, #settings, .modal-box) {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
+  backdrop-filter: blur(var(--blur)) saturate(1.4);
+}
+html[data-look="glass"] .modal-box { background-color: var(--modal-bg); }
+html[data-look="glass"] .col.lifting {
+  background-color: var(--surface-2);          /* 들린 칸은 한 겹 덜 비치게(뒤 칸·자리 표시가 글자 밑에 비치지 않게) */
+  box-shadow: var(--shadow-lift);
+}
+
+/* 메뉴: 한 겹 더 떠 있는 유리 */
+html[data-look="glass"] .menu {
+  background-color: var(--surface-2);
+  border: 1px solid;
+  border-color: var(--t-edge-hi) var(--t-edge-lo) var(--t-edge-lo) var(--t-edge-hi);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: var(--shadow-lift);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
+  backdrop-filter: blur(var(--blur)) saturate(1.4);
+}
+html[data-look="glass"] .menu button { border-radius: 9px; }
+html[data-look="glass"] .menu button:hover { background: var(--hover); }
+html[data-look="glass"] .menu hr { border-top-color: var(--line); }
+
+/* 위 줄·칸 머리: 창 유리와 한 몸, 아래에 빛 받은 머리털 선 */
+html[data-look="glass"] #bar { background: var(--bar-bg); }
+html[data-look="glass"] .pane-head {
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--t-edge-hi) 40%, transparent);
+}
+html.glass-native[data-look="glass"] .pane-head { background: transparent; }
+html[data-look="glass"] .divider { background-color: transparent; }
+
+/* 둥근 단추 */
+html[data-look="glass"] .icon-btn { border-radius: 10px; }
+html[data-look="glass"] .icon-btn:hover {
+  background: var(--hover);
+  box-shadow: inset 0 1px 0 var(--t-sheen);
+}
+html[data-look="glass"] .icon-btn:active { background: var(--press); }
+html[data-look="glass"] :where(.btn, .mini-btn, .go-btn, .notice button):not(.primary) {
+  background-color: var(--btn-bg);
+  border: 1px solid;
+  border-color: var(--t-edge-hi) var(--t-edge-lo) var(--t-edge-lo) var(--t-edge-hi);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 0 var(--t-sheen);
+}
+html[data-look="glass"] .go-btn { border-radius: 999px; }
+html[data-look="glass"] :where(.btn, .mini-btn, .go-btn):not(.primary):hover { background-color: var(--btn-hover); }
+html[data-look="glass"] :where(.btn, .mini-btn, .go-btn, .notice button):not(.primary):active { background-color: var(--press); box-shadow: none; }
+/* 강조 단추: 강조색 유리알 */
+html[data-look="glass"] .btn.primary {
+  background-color: var(--accent); color: var(--accent-fg);
+  border: 1px solid; border-color: rgba(255, 255, 255, 0.35) rgba(0, 0, 0, 0.18) rgba(0, 0, 0, 0.22) rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+html[data-look="glass"] .btn.primary:hover { background-color: color-mix(in srgb, var(--accent) 90%, #ffffff); }
+html[data-look="glass"] .btn.primary:active { background-color: color-mix(in srgb, var(--accent) 88%, #000000); box-shadow: none; }
+html[data-look="glass"] .notice button { background-color: var(--warn-btn-bg); color: var(--warn-btn-fg); }
+html[data-look="glass"] .notice.err button { background-color: var(--err-btn-bg); color: var(--err-btn-fg); }
+
+/* 띠: 판 안의 옅은 색유리 */
+html[data-look="glass"] .notice {
+  border: 1px solid color-mix(in srgb, var(--warn-fg) 18%, transparent);
+  border-radius: 12px;
+}
+html[data-look="glass"] .notice.err { border-color: color-mix(in srgb, var(--err-fg) 18%, transparent); }
+
+/* 막대: 유리 관 속 액체 */
+html[data-look="glass"] .track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--track);
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.28), 0 1px 0 color-mix(in srgb, var(--t-edge-hi) 45%, transparent);
+}
+html[data-look="glass"] .track .fill {
+  border-radius: 999px;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.16) 42%,
+                                     rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.10) 100%);
+}
+html[data-look="glass"][data-mode="dark"] .track .fill.low  { box-shadow: 0 0 8px -1px color-mix(in srgb, var(--low) 70%, transparent); }
+html[data-look="glass"][data-mode="dark"] .track .fill.mid  { box-shadow: 0 0 8px -1px color-mix(in srgb, var(--mid) 70%, transparent); }
+html[data-look="glass"][data-mode="dark"] .track .fill.high { box-shadow: 0 0 8px -1px color-mix(in srgb, var(--high) 70%, transparent); }
+
+/* 꼬리표: 알약 + 머리털 테두리 */
+html[data-look="glass"] :is(.plan, .kind) {
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+}
+html[data-look="glass"] .block { border-top-color: var(--line); }
+
+
+/* 선택칸·입력칸·체크·밀기막대 */
+html[data-look="glass"] :is(#settings, .modal-box, .menu, body) select {
+  -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 12px; color: var(--text);
+  background: var(--t-chev) no-repeat right 10px center / 10px 6px, var(--btn-bg);
+  border: 1px solid; border-color: var(--t-edge-hi) var(--t-edge-lo) var(--t-edge-lo) var(--t-edge-hi);
+  border-radius: 10px; padding: 3px 28px 3px 10px; line-height: 1.35;
+  box-shadow: inset 0 1px 0 var(--t-sheen);
+}
+html[data-look="glass"] :is(#settings, .modal-box, .menu, body) select:hover { background-color: var(--btn-hover); }
+html[data-look="glass"] :is(#settings, .modal-box, .col, body) input:is([type="text"], [type="search"], :not([type])) {
+  font: inherit; color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong); border-radius: 8px; outline: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+html[data-look="glass"] :is(#settings, .modal-box, .col, body) input:is([type="text"], [type="search"], :not([type])):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* (3-2 윈도우 · 3-3 맥 꾸밈은 12-16에 뺌 — 꼴 둘만 남음) */
+
+/* ════════════════════════════════════════════════════════════
+   3-5. 세션 목록 모양 — <html data-sess="box|plain"> (설정 '세션 목록 모양', 기본 상자)
+   상자: 칸보다 한 단 가라앉은 옅은 면에 줄을 담는다. 진한 테두리·그림자 없이, 줄 구분선은 아주 옅게.
+         면은 보이는 줄에만 칠한다(목록이 칸 아래까지 늘어나도 빈 상자가 생기지 않게).
+         목록(.sess-list)에는 여백을 주지 않는다 — layout.js가 목록 높이 ÷ 20px로 줄 수를 세므로.
+   줄:   상자 없이 줄만(0.6.0 앞 모양).
+   ════════════════════════════════════════════════════════════ */
+
+/* 꼴마다 면 색·모서리·안쪽 여백 */
+html {
+  --t-sess-bg: color-mix(in srgb, var(--bg) 80%, var(--surface));   /* 기본: 칸과 창 바탕 사이 — 한 단 가라앉음 */
+  --t-sess-sep: color-mix(in srgb, var(--line) 55%, transparent);
+  --t-sess-r: 6px;
+  --t-sess-pl: 8px;
+  --t-sess-pr: 4px;
+}
+html[data-look="glass"][data-mode="dark"]  { --t-sess-bg: rgba(0, 0, 0, 0.16);      --t-sess-sep: rgba(255, 255, 255, 0.045); --t-sess-r: 10px; }
+html[data-look="glass"][data-mode="light"] { --t-sess-bg: rgba(20, 30, 50, 0.045);  --t-sess-sep: rgba(20, 30, 50, 0.05);     --t-sess-r: 10px; }
+
+
+/* ── 상자 ── */
+html:not([data-sess="plain"]) .sess {
+  margin: 0;
+  padding: 0 var(--t-sess-pr) 0 var(--t-sess-pl);
+  border-radius: 0;
+  background: var(--t-sess-bg);
+  box-shadow: inset 0 -1px 0 var(--t-sess-sep);
+}
+html:not([data-sess="plain"]) .sess:first-child {
+  border-top-left-radius: var(--t-sess-r); border-top-right-radius: var(--t-sess-r);
+}
+html:not([data-sess="plain"]) .sess:not(.cut):is(:last-child, :has(+ .cut)) {
+  border-bottom-left-radius: var(--t-sess-r); border-bottom-right-radius: var(--t-sess-r);
+  box-shadow: none;
+}
+/* 올리면 줄 면이 한 단 진해짐 */
+html:not([data-sess="plain"]) .sess:hover { background: linear-gradient(var(--hover), var(--hover)), var(--t-sess-bg); }
+
+
+/* 상자 안 '이동'은 줄(20px)보다 4px 작게 — 위아래 2px씩 떠서 상자 끝과 줄이 맞음 */
+html:not([data-sess="plain"]) .sess .go-btn { height: 16px; line-height: 14px; padding: 0 6px; }
+/* 세션 없음 글도 같은 면에 */
+html:not([data-sess="plain"]) .block.sessions > .block-note {
+  padding: 5px var(--t-sess-pl); background: var(--t-sess-bg); border-radius: var(--t-sess-r);
+}
+
+/* ── 줄 ── (기본은 css/05-card.css 그대로 = 0.5.9 모양) */
+html[data-sess="plain"] .sess { background: transparent; box-shadow: none; }
+html[data-sess="plain"]:not([data-look="basic"]) .sess { padding: 0 4px; border-radius: var(--radius-xs); }
+html[data-sess="plain"]:not([data-look="basic"]) .sess:hover { background: var(--hover); }
+html[data-look="glass"][data-sess="plain"] .sess { border-radius: 8px; }
+
+
+/* (3-6 윈도우 · 맥 계정 칸 안쪽은 12-16에 뺌) */
+
+/* ════════════════════════════════════════════════════════════
+   3-4. 체크·밀기막대 — 유리 (기본은 0.5.9처럼 브라우저 모양 + 강조색)
+   ════════════════════════════════════════════════════════════ */
+html:not([data-look="basic"]) :is(input[type="checkbox"], input[type="range"]) { accent-color: var(--accent); }
+
+
+html[data-look="glass"] input[type="checkbox"] { border-radius: 6px; box-shadow: inset 0 1px 0 var(--t-sheen); border-color: var(--t-edge-hi) var(--t-edge-lo) var(--t-edge-lo) var(--t-edge-hi); }
+
+
+/* 유리: 관 같은 길 + 윗빛 구슬 */
+html[data-look="glass"] input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.28);
+}
+html[data-look="glass"] input[type="range"]::-webkit-slider-thumb {
+  margin-top: -5px;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0 40%, #e8ebef 100%);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   4. 움직임 줄이기 — 전환·숨쉬기를 끈다(작업 중 도는 원 .spin은 진행 표시라 둔다)
+   ════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+  :not(.spin) { animation: none !important; }
+}
+
+/* 테마 바꾸기 넘김(View Transition, renderer/settings.js) — 옛 화면 그림이 흐려지며 새 화면이 드러남 (12-12) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* ════════════════════════════════════════════════════════════
+   밝은 유리 다듬기 (12-12 06:28 · 06:29)
+   칸만 띄우기에서는 뒤를 흐릴 창 재질이 없어 비침만으로는 흰 종이처럼 보임 →
+   비침에 기대지 않는 유리 표시: 서리 낀 면(비스듬한 빛 줄기) · 빛 받는 흰 가장자리 · 아래쪽 푸른 기운 · 푸르스름한 그림자.
+   창 바탕(마우스가 창 안일 때 보이는 판)도 무채색 → 아주 옅은 하늘·보라 기운을 섞어 판이 비치는 게 보이게.
+   ════════════════════════════════════════════════════════════ */
+html[data-look="glass"][data-mode="light"] {
+  --t-window: radial-gradient(900px 620px at 6% -10%, rgba(255, 255, 255, 0.92), transparent 60%),
+              radial-gradient(820px 640px at 96% 8%, rgba(170, 196, 236, 0.45), transparent 62%),
+              radial-gradient(900px 700px at 30% 115%, rgba(196, 182, 236, 0.38), transparent 62%),
+              linear-gradient(158deg, #eef1f6 0%, #dde3ec 58%, #e7e9f1 100%);
+}
+html[data-look="glass"][data-mode="light"] :is(.col, #settings) {
+  background-color: rgb(250 252 255 / calc(var(--glass-a) * 0.9));
+  background-image:
+    linear-gradient(152deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 26%, rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 58%, rgba(186, 204, 230, 0.20) 100%);
+  border-color: rgba(255, 255, 255, 0.95) rgba(150, 168, 196, 0.32) rgba(150, 168, 196, 0.38) rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.7),
+    inset 0 -22px 32px -26px rgba(110, 140, 190, 0.35),
+    0 1px 2px rgba(30, 45, 80, 0.08),
+    0 16px 38px -10px rgba(50, 80, 140, 0.26);
+}
+/* 칸만 띄우기로 창 밖일 때: 바탕 화면 위에 바로 놓이므로 그림자를 조금 더 */
+html.float[data-look="glass"][data-mode="light"] body.away #board > .col {
+  box-shadow: inset 0 1px 0 #fff, inset 1px 0 0 rgba(255, 255, 255, 0.7), inset 0 -22px 32px -26px rgba(110, 140, 190, 0.35), 0 10px 30px rgba(20, 40, 80, 0.30), 0 0 0 1px rgba(150, 168, 196, 0.35);
+}
+
+/* ════════════════════════════════════════════════════════════
+   세션 줄: 이름이 먼저 (12-12 06:29)
+   칸 안은 늘 같은 폭(배율은 통째로 키움)이라 줄에 든 것이 많으면 이름이 두세 글자로 줄었음.
+   ① 종류(코워크·코드·PC·코드·클라우드)는 글자 대신 이름 앞 작은 색 네모(마우스를 올리면 글)
+   ② '이동'은 줄에 마우스를 올렸을 때만 오른쪽에 뜸(키보드 초점도)
+   ③ '새 답변 · '은 파란 점·파란 글로 이미 보이므로 시각만 (cards-sessions.js)
+   ════════════════════════════════════════════════════════════ */
+html #board .sess { position: relative; }
+html #board .sess > .sdot, html #board .sess > .spin { order: 0; }
+html #board .sess > .kind {
+  order: 1; flex: 0 0 8px; width: 8px; height: 8px; padding: 0; margin: 0 1px 0 -1px; border-radius: 2.5px;
+  font-size: 0; line-height: 0; overflow: hidden;
+}
+html #board .sess > .kind.chat { background: var(--kind-chat-fg); }
+html #board .sess > .kind.pc   { background: var(--kind-pc-fg); }
+html #board .sess > .kind.code { background: var(--kind-code-fg); }
+html #board .sess > .st { order: 2; flex: 1 1 auto; min-width: 3em; }
+html #board .sess > .sess-reset { order: 3; }
+html #board .sess > .sk { order: 4; flex: 0 0 auto; width: auto; }   /* 상태(작업 중·7분 전)는 짧아서 줄이지 않음 — 이름이 줄어듦 */
+html #board .sess > .go-btn {
+  order: 5; position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  opacity: 0; pointer-events: none; transition: opacity .12s;
+  background: var(--surface-2, var(--surface)); box-shadow: -8px 0 8px var(--surface-2, var(--surface));
+}
+html #board .sess:hover > .go-btn, html #board .sess:focus-within > .go-btn { opacity: 1; pointer-events: auto; }
+
+/* 허브 칸 투명도 (12-12 06:40, 위 줄 '투명도' 막대) — 유리 말고 다른 테마: 칸 바탕만 비침(글씨·막대는 그대로) */
+html:not([data-look="glass"]) #board > .col { background: color-mix(in srgb, var(--surface) calc((1 - var(--hub-t, 0)) * 100%), transparent); }
+html:not([data-look="glass"]) #board > .col.lifting { background: var(--surface); }
+
+/* (12-12 22:30) — 둘째·셋째 글 색을 모든 테마에서 한 단씩 진하게:
+   둘째 = 본문 쪽으로 30%, 셋째 = 둘째 쪽으로 65%. 가장 흐린 글도 바탕 대비 5.5:1 이상(기본 어두운 테마 3.3 → 5.5). 값은 위 각 테마 블록에. */
+
+
+/* ════════════════════════════════════════════════════════════
+   동그라미 게이지 — 테마마다 그 테마의 진행 표시 꼴로(12-13 17:00)
+   기본: 굵은 고리(css/05-card.css 그대로) · 유리: 가는 고리에 빛 번짐
+   ════════════════════════════════════════════════════════════ */
+html[data-look="glass"] .rg-track { stroke-width: 3.5; stroke: color-mix(in srgb, var(--text) 13%, transparent); }
+html[data-look="glass"] .rg-arc { stroke-width: 3.5; filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--rg-c, transparent) 70%, transparent)); }
+html[data-look="glass"] .rg-num { font-weight: 700; }
+
+
+/* 작은 칸(.tiny)의 세션 줄 — 12-13 17:32 캡처: 60%에서 제목이 두세 글자만 남았음. 열 머리(이름|상태)를 빼고 줄 여백을 줄여 제목 자리를 넓힘 */
+html #board.tiny .sess { padding-left: 2px; padding-right: 2px; gap: 4px; }
+html #board.tiny .sess .sk { padding-left: 2px; font-size: 10.5px; }
+html #board.tiny .sess-proj ~ .sess { padding-left: 4px; }
+html[data-look] #board.tiny .block.sessions > .block-note { padding-left: 2px; padding-right: 2px; }

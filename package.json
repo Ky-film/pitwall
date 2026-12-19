@@ -1,0 +1,68 @@
+{
+  "name": "claude-usage-board",
+  "productName": "AI 허브",
+  "version": "1.0.0",
+  "description": "여러 AI 계정의 사용량·세션·API를 한 화면에서 보고 방을 여는 앱 (AI 허브)",
+  "main": "main.js",
+  "author": "CHOI KYUNGIL",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/parse.test.js && node test/space.test.js && node test/feed.test.js && node test/roam.test.js && node test/channel.test.js && node test/trend.test.js && node test/guard.test.js && node test/services.test.js && node test/local.test.js && node test/api-usage.test.js && node test/openclaw.test.js && node test/higgsfield.test.js && node test/updater.test.js && node test/updater-script.test.js && node test/site-perms.test.js && node test/higgs-prices.test.js && node test/widget-box.test.js && node test/mcp.test.js && node test/mcp-register.test.js && node test/board-place.test.js && node test/env-check.test.js && node test/settings-apply.test.js && node test/app-name.test.js && node test/i18n.test.js",
+    "dist:win": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "kr.kyungil.claude-usage-board",
+    "productName": "AI 허브",
+    "executableName": "AIHub",
+    "directories": {
+      "output": "dist"
+    },
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-room.js",
+      "src/**",
+      "renderer/**",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "signAndEditExecutable": false
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "mac": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build_res/pitwail.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "안티그래비티 명령줄 도구를 설치·로그인할 때 터미널 창을 열어요.",
+        "NSMicrophoneUsageDescription": "세션 화면의 사이트가 마이크를 요청하면 허용할지 물은 뒤 사용해요.",
+        "NSCameraUsageDescription": "세션 화면의 사이트가 카메라를 요청하면 허용할지 물은 뒤 사용해요.",
+        "NSLocationUsageDescription": "세션 화면의 사이트가 위치를 요청하면 허용할지 물은 뒤 사용해요."
+      }
+    }
+  }
+}

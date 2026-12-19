@@ -1,0 +1,238 @@
+/*
+ * css/04-board.css — 허브 칸 안: 스크롤 판(#hub-scroll) · 계정 칸 격자(#board) · 칸 틀(.col) · 끌기 · 칸 머리(이름 · 요금제 · 서비스 꼬리표 ·
+ *   새로고침) · 계정 없음 · 처음 안내.
+ *   싣는 곳: renderer/index.html — 넷째(03-panes 다음). 칸을 그리는 곳은 cards.js column, 자리 · 크기는 layout.js, 끌기는 drag.js.
+ *   조심
+ *   - 칸 속(사용량 · 덩어리 · 세션)은 05-card.css, Higgsfield 칸 속은 06-card-higgs.css — 칸 너비별 규칙(container col)은 그쪽에 있다.
+ *   - layout.js가 재는 상태 class(#board.measuring · measuring-all · fitmin · capped · tiny …)와 --col-zoom · --txt-zoom을 이 파일과
+ *     05-card.css가 같이 쓴다. 이름을 바꾸면 layout.js도 같이.
+ */
+
+/* ── 스크롤 판 ── */
+#hub-scroll {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 6px 14px 14px;          /* 위 6px: 칸 윗변이 위 줄에 붙지 않게 */
+  scrollbar-gutter: stable both-edges;
+  --board-max: 820px;
+}
+.hub.with-head #hub-scroll { padding-top: 10px; }
+#hub-scroll::-webkit-scrollbar { width: 8px; }
+#hub-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-3) 45%, transparent); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box;
+}
+#hub-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--text-3); }
+#hub-scroll::-webkit-scrollbar-track { background: transparent; }
+/* 칸 격자 ↔ 계정 줄 목록을 오갈 때: 허브 안을 잠깐 가렸다가 자리 잡은 뒤 나타남(panes.js hideHubForSwitch — 12-16 02:40) */
+#hub-scroll { transition: opacity .2s ease; }
+#hub-scroll.switching { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { #hub-scroll { transition: none; } }
+/* 가려 둔 동안(0.24~0.7초)에는 안 보이는 칸이 눌리지 않게 — 접기 · 닫기를 두 번 누르면 둘째 누름이 그 자리에 새로 놓인
+   (아직 안 보이는) 세션 줄에 떨어져 방이 다시 열릴 수 있었음(12-16 동작 점검) */
+#hub-scroll.switching { pointer-events: none; }
+
+/* ── 계정 칸 격자 ── */
+#board {
+  position: relative;            /* drag.js 가 offsetTop/Left 로 칸 자리를 잼 */
+  display: grid;
+  grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
+  gap: var(--gap);
+  width: 100%; max-width: var(--board-max); margin: 0 auto;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+#board.one-row { flex: 1 0 auto; }           /* 한 줄이면 허브 칸 높이를 채움 */
+#board.measuring { flex: 0 0 auto !important; }
+#board.is-empty { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; }
+/* 여러 줄일 때 줄을 늘리지 않음 — 칸을 접으면 그 줄이 줄어든 만큼 아래 줄이 올라옴(줄 안의 칸들은 높이를 맞춤)
+   (12-13 11:21~22 · → '줄 맞춤'을 고름) */
+#board.multi-row { align-content: start; }
+
+/* ── 칸 틀 ── */
+/* 좁은 창에서 칸 안 내용을 같은 비율로 줄임(layout.js --col-zoom).
+   칸(.col) 자체가 아니라 안쪽 덩어리에만 걸어서, 끌기 · FLIP의 자리 계산은 그대로.
+   --txt-zoom = max(칸 배율, 0.8) — 작은 칸에서도 글자가 뭉개지지 않게(layout.js) */
+#board > .col > * { zoom: var(--txt-zoom, var(--col-zoom, 1)); }
+#board > .col { padding: calc(12px * var(--col-zoom, 1)) calc(14px * var(--col-zoom, 1)); gap: calc(14px * var(--col-zoom, 1)); }
+.col {
+  container: col / inline-size;
+  position: relative; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 14px 12px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.col.dim .meters { opacity: .38; }   /* 로그인 풀림 · 읽기 실패 때 마지막 값은 흐리게 */
+/* 한 칸이 길어져도 옆 칸은 제 내용 높이대로(12-13 11:36) */
+#board > .col { align-self: start; }
+/* 자리 맞춤: 같은 자리(data-slot)끼리 높이는 layout.js equalizeSlots가 줌. 없는 자리는 비워 두지 않음(12-16 02:01) */
+#board > .col > [data-slot] { box-sizing: border-box; }
+
+/* 끌기 */
+.col.lifting { z-index: 50; pointer-events: none; transform-origin: 50% 30%; }
+body.dragging, body.dragging * { cursor: grabbing !important; }
+body.dragging .col:not(.lifting) { pointer-events: none; }
+.slot { position: relative; min-width: 0; border-radius: var(--radius); }
+/* 아주 은은한 숨쉬기 — 같은 자리 색(--slot)을 한 겹 더 깔고 그 겹만 천천히 밝아졌다 흐려짐 */
+.slot::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--slot); animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* ── 칸 머리(잡고 끌기) ── */
+/* 격자: [상태 점 | 이름 | 단추] 아래에 [꼬리표 줄]. 꼬리표 줄은 단추 아래까지 씀 — 전에는 단추 왼쪽에서 끝나(한 칸에 약 50px 모자람)
+   기본 너비 칸에서도 'Claude · 울트라 20x · API 쓰는 중'이 안 들어가 요금제가 '울…'로 잘렸음(12-17 노트북 · 맥 검수).
+   .col-title은 묶음 표시만(display: contents) — 이름 · 꼬리표 줄이 격자에 바로 놓임. 칸 머리 높이(40px)와 단추 자리는 전과 같음 */
+.col-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(20px, auto) auto;
+  column-gap: 6px; align-items: start; cursor: grab; margin: -2px -4px 0 0;
+}
+.col-title { display: contents; }
+.col-head > .dot { grid-column: 1; grid-row: 1; }
+.col-head .col-name { grid-column: 2; grid-row: 1; }
+.col-head .col-sub { grid-column: 2 / -1; grid-row: 2; margin-right: 4px; }   /* 4px = 칸 머리가 오른쪽으로 내민 만큼(아래 내용과 오른쪽 끝을 맞춤) */
+.col-head > .col-btns { grid-column: 3; grid-row: 1; }
+.col-name {
+  font-size: 14px; font-weight: 650; letter-spacing: -0.01em; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab;
+}
+.col-sub {
+  margin-top: 3px; display: flex; align-items: center; gap: 4px;   /* 6 → 4: 기본 칸 크기에서 'Claude' + '울트라 20x'가 1px 모자라 '울트라 2…'로 잘렸음(12-16 소개 사진 검수) */
+  font-size: 11px; color: var(--text-3);
+  white-space: nowrap; overflow: hidden; min-width: 0; height: 17px;   /* 늘 한 줄 → 칸들의 높이가 맞음 */
+}
+.col-sub .org { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* 아랫줄: 서비스 · 요금제 꼬리표는 줄이지 않음(잘리면 'Sta…'처럼 뜻을 모름), 조직 이름만 줄고 너무 좁으면 빠짐(layout.js trimOpts) */
+.col-sub > .svc, .col-sub > .plan, .col-sub > .api-live { flex: 0 0 auto; }
+.col-sub > .org { flex: 1 1 0; }
+.col-sub > .org.cut-opt { display: none; }
+/* 단, 요금제 칩은 아주 좁은 칸(약 145px)에서 말줄임 없이 '울트'로 잘렸음 → 칩이 줄어들며 말줄임(바로 위 규칙의 flex를 덮음).
+   온전한 이름은 칩의 풍선말 · 칸 메뉴에 있음(12-16 맥 실물 검수).
+   줄어드는 차례(12-17): 조직 이름 → 'API 쓰는 중'('API' → 점만 — layout.js trimOpts) → 그래도 모자랄 때만 요금제 말줄임. 서비스 꼬리표는 그대로 */
+.col-sub > .plan { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.col-menu { flex: 0 0 auto; width: 26px; height: 24px; letter-spacing: 1px; }
+
+/* 요금제 칩 */
+.plan {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em; line-height: 16px;
+  padding: 0 6px; border-radius: var(--radius-xs); background: var(--hover); color: var(--text-2);
+  white-space: nowrap; flex: 0 0 auto;
+}
+.plan.clickable { cursor: pointer; }
+.plan.clickable:hover { filter: brightness(1.18); }
+.plan.Ultra { background: var(--chip-ultra-bg); color: var(--chip-ultra-fg); }
+.plan.Max { background: var(--chip-max-bg); color: var(--chip-max-fg); }
+.plan.Pro { background: var(--chip-pro-bg); color: var(--chip-pro-fg); }
+.plan.Team { background: var(--chip-team-bg); color: var(--chip-team-fg); }
+
+/* 상태 점 */
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--low); flex: 0 0 7px; margin-top: 7px; }
+.dot.auth { background: var(--mid); }
+.dot.error { background: var(--high); }
+.dot.loading { background: var(--text-3); }
+
+/* 이름 고치는 입력칸(칸 이름 · 요금제 이름 · 세션 이름) */
+.col-name input, .plan-input, .sess-input {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--accent); border-radius: var(--radius-xs); padding: 0 5px; outline: none;
+  user-select: text;
+}
+.plan-input { width: 76px !important; font-size: 11px; height: 16px; }
+
+/* 'API 쓰는 중' — 요금제 옆 */
+.api-live {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; line-height: 15px; font-weight: 700;
+  padding: 0 6px; border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); white-space: nowrap;
+}
+/* steps: 'API 쓰는 중'이 떠 있는 몇 시간 내내 매 장면 그리지 않게(검수 15번) */
+.api-live::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: api-live 1.6s steps(4) infinite;
+}
+@keyframes api-live { 50% { opacity: .35; } }
+/* 자리가 모자라면 요금제 꼬리표보다 먼저 줄어듦(layout.js trimOpts가 붙임): .short = 'API'만 · .mini = 깜박이는 점만. 온전한 말은 풍선말에.
+   (.dot이라고 이름 붙이면 안 됨 — 칸 머리 상태 점의 class라 너비 7px · 위 여백이 따라붙음) */
+.api-live.short .al-x, .api-live.mini .al-w { display: none; }
+.api-live.mini { padding: 0 3px; background: none; }
+.api-live::before { flex: 0 0 6px; }
+@media (prefers-reduced-motion: reduce) { .api-live::before { animation: none; } }
+
+/* 서비스 꼬리표 — Claude 말고 다른 서비스 칸(옆 목록 · 접은 방 목록도 씀) */
+.svc { font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.svc-claude { color: #c96442; background: color-mix(in srgb, #d97757 16%, transparent); }
+html[data-mode="dark"] .svc-claude { color: #e8956f; }
+.svc-gemini { color: #4f8df5; background: color-mix(in srgb, #4f8df5 16%, transparent); }
+.svc-chatgpt { color: #10a37f; background: color-mix(in srgb, #10a37f 16%, transparent); }
+.svc-antigravity { color: #a970ff; background: color-mix(in srgb, #a970ff 16%, transparent); }
+/* Higgsfield — 상표의 형광 연두를 글자로 쓰면 밝은 바탕에서 안 읽혀, 밝게는 짙은 올리브 · 어둡게는 연두 */
+.svc-higgsfield { color: #6d8a00; background: color-mix(in srgb, #b6e000 20%, transparent); }
+html[data-mode="dark"] .svc-higgsfield { color: #c6ec3a; }
+/* OpenClaw — 12-16 05:30 시안에서 고름(4 나 산호 빨강) */
+.svc-openclaw { color: #d2483b; background: color-mix(in srgb, #ff5a4d 16%, transparent); }
+html[data-mode="dark"] .svc-openclaw { color: #ff7b6e; }
+
+/* 오른쪽 단추 묶음('수동' 표시 · 새로고침 · ⋯) */
+/* 높이 20px = 이름 줄. 단추(24px)는 위에 붙여 아래로 4px 넘치게 둠 — 격자의 첫 줄이 단추 높이만큼 늘면 칸 머리가 4px 길어짐 */
+.col-btns { display: flex; align-items: flex-start; gap: 0; height: 20px; }
+/* 자동 새로고침을 끈 칸: 새로고침 단추 옆 '수동'(전에는 이름 옆 — 12-16 00:24). 작은 칸에서는 단추 위 점으로 */
+.auto-chip {
+  margin-top: 3.5px; padding: 0 5px; font-size: 10px; font-weight: 500; line-height: 15px; border-radius: var(--radius-xs);
+  border: 1px solid var(--line-strong); color: var(--text-3, var(--text-2)); white-space: nowrap;
+}
+#board.tiny .auto-chip { display: none; }
+#board.tiny .col.auto-off .col-refresh { position: relative; }
+#board.tiny .col.auto-off .col-refresh::after {
+  content: ''; position: absolute; right: 1px; top: 1px; width: 5px; height: 5px; border-radius: 50%; background: var(--mid, var(--text-3));
+}
+.col-refresh, .col-sides {
+  flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-3, var(--text-2));
+}
+.col-refresh:hover, .col-sides:hover { color: var(--text); }
+/* Higgsfield 칸 모양 단추(새로고침 왼쪽 — 1칸 → 2칸 · 세션 오른쪽 → 2칸 · 세션 아래) — 모양은 새로고침 단추와 같음 */
+.col-refresh.busy svg { animation: col-refresh-spin .9s linear infinite; }
+@keyframes col-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .col-refresh.busy svg { animation: none; opacity: .5; } }
+
+/* ── 계정 없음 ── */
+.empty {
+  max-width: 360px; text-align: center; padding: 28px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.empty-mark {
+  width: 44px; height: 44px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+  display: grid; place-items: center; color: var(--text-2); margin-bottom: 4px;
+}
+.empty-title { font-size: 16px; font-weight: 650; }
+.empty-text { font-size: 12px; color: var(--text-2); line-height: 1.6; margin-bottom: 8px; }
+
+/* ── 처음 안내(#onboard — 칸 판 위) ── */
+#onboard {
+  width: 100%; max-width: max(var(--board-max), 640px); margin: 0 auto 10px; flex: 0 0 auto;   /* 설정 판과 같은 까닭(08-settings.css #settings-wrap) */
+  padding: 10px 12px 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  border-left: 3px solid var(--accent);
+}
+[data-look="glass"] #onboard { -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
+.onboard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.onboard-title { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps {
+  list-style: none; margin: 8px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 6px; counter-reset: step;
+}
+.steps li {
+  counter-increment: step; display: grid; grid-template-columns: 20px 1fr; align-content: start; column-gap: 8px; row-gap: 1px;
+  font-size: 11.5px; line-height: 1.45; color: var(--text-2);
+}
+.steps li::before {
+  content: counter(step); grid-row: span 2; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+}
+.steps b { color: var(--text); font-weight: 600; font-size: 12px; }
+.onboard-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* 알림 판에서 줄을 눌러 온 칸: 잠깐 테두리를 밝힘(alerts.js showAlertAccount) */
+.col.alert-hit { animation: alert-hit 1.6s ease-out; }
+@keyframes alert-hit { 0%, 55% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .col.alert-hit { animation-duration: .01s; } }

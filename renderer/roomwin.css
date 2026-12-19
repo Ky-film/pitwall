@@ -1,0 +1,42 @@
+/*
+ * roomwin.css — 따로 연 계정 창의 윗줄 (12-15 19:32)
+ *   싣는 곳: renderer/roomwin.html — themes.css 다음(둘째).
+ *   색은 themes.css 변수(--bar-solid · --text …)를 그대로 씀 → 허브 테마를 따라감.
+ *   조심: 높이 36px = src/main/room-windows.js ROOM_BAR_H 와 같게(그 아래가 서비스 화면).
+ */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bar-solid, #121212); color: var(--text, #ededed);
+  font-family: var(--font, 'Segoe UI', 'Malgun Gothic', sans-serif); font-size: 13px;
+  -webkit-user-select: none; user-select: none;
+}
+.rw-bar {
+  height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px;
+  -webkit-app-region: drag;
+  border-bottom: 1px solid var(--line, #262626);
+}
+/* 창 단추 자리: 윈도우·리눅스는 오른쪽(최소화·최대화·닫기), 맥은 왼쪽(신호등) */
+html[data-platform="win32"] .rw-bar, html[data-platform="linux"] .rw-bar { padding-right: 146px; }
+html[data-platform="darwin"] .rw-bar { padding-left: 82px; }
+.rw-title { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rw-acc { min-width: 0; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3, #8f8f8f); font-size: 12px; }
+.rw-acc:not(:empty)::before { content: '— '; }
+.rw-btn {
+  -webkit-app-region: no-drag; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 26px; min-width: 28px; padding: 0 6px; border: 0; border-radius: var(--radius-sm, 6px);
+  background: transparent; color: var(--text-2, #b9b9b9); font: inherit; font-size: 12px; cursor: pointer;
+  transition: background-color .12s, color .12s;
+}
+.rw-btn:hover { background: var(--hover, #242424); color: var(--text, #ededed); }
+.rw-btn:active { background: var(--press, #2e2e2e); }
+.rw-btn:focus-visible { outline: 2px solid var(--accent, #8ab4ff); outline-offset: 1px; }
+.rw-pin { padding: 0 8px 0 6px; }
+/* 켜짐: 강조색 바탕 + 그 위 글자색(--accent-fg) — 강조색을 '글자'로 쓰면 맥 어둡게에서 대비가 모자람(약 2.9:1) */
+.rw-pin.on { color: var(--accent-fg, #0c1424); background: var(--accent, #8ab4ff); }
+.rw-pin.on:hover { color: var(--accent-fg, #0c1424); background: var(--accent, #8ab4ff); filter: brightness(1.08); }
+.rw-label { white-space: nowrap; }
+/* 좁은 창: 단추 글자를 접고 아이콘만 */
+@media (max-width: 460px) { .rw-label { display: none; } .rw-pin { padding: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .rw-btn { transition: none; } }

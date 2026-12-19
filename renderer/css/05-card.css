@@ -1,0 +1,364 @@
+/*
+ * css/05-card.css — 계정 칸 속: 사용량 막대 · 요약 칸 게이지(동그라미) · 구독 줄 · 덩어리(접기 · 더보기) · 값 줄(.kv) · 알림 띠 ·
+ *   세션 목록 · 넓은 칸 두 단 · 칸 너비별 정보량 · 작은 칸(.tiny).
+ *   싣는 곳: renderer/index.html — 다섯째(04-board 다음). 그리는 곳은 cards*.js(cards-meters.js meter · ringGauge · cards-sessions.js sessionsBlock · cards-api.js kvRow …),
+ *   보이는 줄 수 · 재는 상태는 layout.js.
+ *   조심
+ *   - 칸 너비별 정보량(@container col — 칸 안쪽 너비 기준)은 같은 세기의 앞 규칙(.meter · .reset · .kv .k · .sess …)을 덮으려고
+ *     그 뒤(세션 목록 다음)에 둔다:
+ *       좁음 ≤ 210px(칸 ~240px) : 리셋은 '3일 뒤' 한 줄, 세션 종류 꼬리표 · 덧글 숨김
+ *       보통                    : 리셋 날짜 줄 + 남은 시간 줄
+ *       넓음 ≥ 290px(칸 ~320px) : 리셋 날짜 · 남은 시간 한 줄, 덧글 다 보임
+ *   - 옆 칸 모드의 계정 줄 목록(07-side-list.css)도 세션 목록 규칙(.sess …)을 그대로 쓰고, 그쪽에서 몇 가지를 덮는다.
+ *   - --row-h(세션 한 줄 높이)는 cards.js SESS_ROW_H · layout.js의 줄 수 셈과 같아야 한다.
+ */
+
+/* ── 사용량 막대(설정 meterStyle 'bar') ── */
+.meters { display: flex; flex-direction: column; gap: 14px; }
+.meter {
+  --num: clamp(22px, 6px + 9cqi, 34px);     /* 칸이 넓을수록 숫자가 연속으로 커짐 */
+  --reset-lines: 2;
+  min-height: calc(16px + 2px + var(--num) * 1.1 + 10px + 6px + var(--reset-lines) * 16px);
+}
+.meter-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em;
+}
+.meter-num {
+  margin-top: 2px; height: calc(var(--num) * 1.1);
+  display: flex; align-items: baseline;
+  font-size: var(--num); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.meter-num small { font-size: 13px; font-weight: 500; color: var(--text-2); margin-left: 2px; letter-spacing: 0; }
+.meter-num.none { align-items: center; font-size: 14px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+.track { margin-top: 6px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.track.dashed { background: repeating-linear-gradient(90deg, var(--track) 0 4px, transparent 4px 8px); }
+.fill { height: 100%; border-radius: 2px; transition: width .5s var(--ease); }
+.fill.low { background: var(--low); }
+.fill.mid { background: var(--mid); }
+.fill.high { background: var(--high); }
+.fill.lv0 { background: var(--lv0); } .fill.lv1 { background: var(--lv1); } .fill.lv2 { background: var(--lv2); }
+.fill.lv3 { background: var(--lv3); } .fill.lv4 { background: var(--lv4); }
+/* 리셋 시각 — 보통: 날짜 줄 + 남은 시간 줄(넓으면 한 줄 · 좁으면 '3일 뒤' — 아래 칸 너비별 정보량) */
+.reset {
+  margin-top: 6px; font-size: 11px; line-height: 16px; color: var(--text-2);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reset .rel, .reset .rel-note { color: var(--text-3); }
+.reset .abs { display: block; overflow: hidden; text-overflow: ellipsis; }
+.reset .sep, .reset .rel-short { display: none; }
+.reset .rel { display: block; }
+.reset.note { white-space: nowrap; }
+
+/* ── 구독 줄 · 덩어리 · 값 줄 · 알림 띠 ── */
+.sub-line {
+  font-size: 11px; line-height: 16px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: -4px; font-variant-numeric: tabular-nums;
+}
+.sub-line .k { color: var(--text-3); }
+.sub-line .rel { color: var(--text-3); }
+.sub-line .rel-short { display: none; color: var(--text-3); }
+.sub-line.ending .k { color: var(--mid); }
+.block { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.block-head {
+  font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0;
+}
+.block-head > span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  font-size: 11px; line-height: 16px; padding: 0 6px 0 5px; border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--low) 14%, transparent); color: var(--low); font-weight: 600;
+}
+.badge .spin { width: 8px; height: 8px; }
+.block-note { font-size: 11px; color: var(--text-2); line-height: 1.5; }
+.mini-btn {
+  display: block; margin-top: 5px; width: 100%; height: 24px;
+  background: var(--hover); border: 0; border-radius: var(--radius-xs); cursor: pointer; color: var(--text); font-size: 11px;
+}
+.mini-btn:hover { background: var(--press); }
+.kv { display: flex; align-items: baseline; gap: 6px; font-size: 12px; line-height: 17px; white-space: nowrap; min-width: 0; }
+/* 이름 칸 폭 66px: '최근 24시간'이 들어가는 폭(12-15) */
+.kv .k { color: var(--text-3); font-size: 11px; width: 66px; flex: 0 0 66px; overflow: hidden; text-overflow: ellipsis; }
+.kv .v { font-variant-numeric: tabular-nums; font-weight: 600; flex: 0 0 auto; }
+.kv .v.neg { color: var(--high); }
+.kv .x { color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
+
+/* 로그인 필요 · 오류 띠 */
+.notice {
+  font-size: 11.5px; line-height: 1.45; color: var(--warn-fg);
+  background: var(--warn-bg); border-radius: var(--radius-sm); padding: 8px 10px;
+}
+.notice.err { color: var(--err-fg); background: var(--err-bg); }
+.notice button {
+  margin-top: 6px; display: block; width: 100%; height: 26px;
+  background: var(--warn-btn-bg, color-mix(in srgb, currentColor 14%, transparent)); color: var(--warn-btn-fg, inherit);
+  border: 0; border-radius: var(--radius-xs); cursor: pointer; font-weight: 600;
+}
+.notice.err button {
+  background: var(--err-btn-bg, color-mix(in srgb, currentColor 14%, transparent)); color: var(--err-btn-fg, inherit);
+}
+.notice button:hover { filter: brightness(1.12); }
+.loading-note { font-size: 12px; }
+
+/* 더보기 단추 — 세션 · Higgsfield 묶음이 같이 씀 */
+.more-btn {
+  align-self: flex-start; flex: 0 0 auto; height: 18px; background: transparent; border: 0; padding: 0; cursor: pointer;
+  color: var(--text-2); font-size: 11px;
+}
+.more-btn:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* 접는 덩어리(듀엣 크레딧 · 추가 API · 세션 …) — 머리를 누르면 접힘, 접히면 머리 줄만 */
+.block.foldable > .block-head { cursor: pointer; user-select: none; border-radius: var(--radius-xs); }
+.block.foldable > .block-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.block.folded > :not(.block-head) { display: none !important; }
+/* 머리 오른쪽 끝 작은 꺾쇠(펴짐 ▾ · 접힘 ▸) */
+.block.foldable > .block-head::after {
+  content: ''; flex: 0 0 auto; margin-left: auto; width: 5px; height: 5px; margin-right: 3px; margin-top: -3px;
+  border-right: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: rotate(45deg); transition: transform .18s ease;
+}
+.block.folded > .block-head::after { transform: rotate(-45deg); margin-top: 0; }
+
+/* N분 동안 늘어난 사용량 — 큰 숫자 오른쪽 끝의 작은 글 */
+.meter-num .trend {
+  margin-left: auto; align-self: center; padding-left: 6px;
+  font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.meter-num .trend.zero { color: var(--text-3); font-weight: 500; }
+.meter-num .trend.warm { color: var(--lv2); }
+.meter-num .trend.hot { color: var(--lv4); }
+html[data-look] #board .meter-num .trend { font-size: 11px; }
+html[data-look] #board .meter-num .trend:not(.warm):not(.hot):not(.zero) { color: var(--text-2); }
+.kv .v.live { color: var(--accent); }
+.kv .x.cut-opt { display: none; }   /* 덧붙임 글이 너무 좁으면 뺌(layout.js trimOpts) */
+.svc-credits {
+  font-size: 11px; line-height: 16px; margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}   /* 결제일 줄과 같은 높이 */
+
+/* ── 서비스별: 안티그래비티 준비 상자(cards-setup.js agySetupBox) ── */
+.agy-setup { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.agy-step { display: flex; gap: 8px; align-items: flex-start; opacity: .6; font-size: 12px; }
+.agy-step.on { opacity: 1; }
+.agy-step > div { display: flex; flex-direction: column; }
+.agy-n {
+  flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-size: 11px; background: var(--surface-2); color: var(--text-2);
+}
+.agy-step.on .agy-n { background: var(--accent); color: #fff; }
+.agy-row { display: flex; gap: 6px; }
+.agy-msg { font-size: 11px; }
+
+/* ── 세션 목록 ── */
+/* 남는 높이를 채우고, 보이는 줄 수는 layout.js가 셈 */
+.block.sessions { flex: 1 1 auto; min-height: 0; }
+.sess-list {
+  flex: 1 1 0; min-height: calc(var(--rows, 5) * var(--row-h)); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.sess-list.open { flex: 0 0 auto; }
+.sess-empty { min-height: calc(var(--rows, 5) * var(--row-h)); }   /* 세션이 없어도 설정한 줄 수만큼 자리(12-13 13:44) */
+.more-pad { flex: 0 0 auto; height: 18px; }                          /* '더보기' 단추가 없을 때 그 자리 */
+#board.measuring .sess-list { flex: 0 0 auto; height: calc(var(--rows, 5) * var(--row-h)); }
+#board.measuring.fitmin .sess-list { height: calc(min(var(--rows, 5), 2) * var(--row-h)); }   /* 창 높이 배율: 세션은 2줄로 쳐서 잼 */
+/* 세션을 다 보였을 때의 높이를 재는 상태(12-11 21:05) */
+#board.measuring-all { flex: 0 0 auto !important; height: auto !important; }
+#board.measuring-all .sess-list:not(.open) { flex: 0 0 auto; height: calc(var(--all, 5) * var(--row-h)); }
+#board.capped { flex: 0 0 auto; }
+.sess {
+  flex: 0 0 var(--row-h); height: var(--row-h);
+  display: flex; align-items: center; gap: 6px; font-size: 11.5px; white-space: nowrap; min-width: 0;
+  border-radius: var(--radius-xs);
+}
+.sess.cut { display: none; }
+.sess .sdot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; border: 1.5px solid var(--text-3); margin: 0 .5px; }
+.sess .spin { margin: 0; }
+/* 이어진 세션(OpenClaw에서 다른 세션이 띄운 세션 — 12-15 16:08): 점 앞을 한 단 들이고 꺾쇠 표시 */
+.sess.child > .sdot, .sess.child > .spin { margin-left: 14px; position: relative; }
+.sess.child > .sdot::before {
+  content: ''; position: absolute; left: -10px; top: -5px; width: 7px; height: 8px;
+  border-left: 1px solid var(--text-3); border-bottom: 1px solid var(--text-3); opacity: .7;
+}
+.sess.waiting .sdot { border-color: var(--low); background: linear-gradient(90deg, var(--low) 50%, transparent 50%); }
+.sess .st { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text); cursor: text; }
+.sess .st:hover { text-decoration: underline dotted; text-underline-offset: 2px; }
+.sess.stopped .st { color: var(--text-2); }
+.sess .st.custom { color: var(--custom-fg, color-mix(in srgb, var(--chip-ultra-fg) 60%, var(--text))); }   /* 내가 이름을 정한 방 */
+.sess .st.editing { display: flex; align-items: center; gap: 4px; overflow: visible; text-decoration: none; }
+.sess.editing .kind, .sess.editing .sk, .sess.editing .go-btn, .sess.editing .sess-reset { display: none; }
+.sess-input { height: 18px; font-size: 11.5px; flex: 1 1 auto; min-width: 0; }
+.sess .sk { flex: 0 0 auto; color: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.sess.running .sk { color: var(--low); }
+.sess .kind { flex: 0 0 auto; font-size: 10px; padding: 0 5px; border-radius: var(--radius-xs); line-height: 15px; }
+.sess .kind.chat { background: var(--kind-chat-bg); color: var(--kind-chat-fg); }
+.sess .kind.pc   { background: var(--kind-pc-bg); color: var(--kind-pc-fg); }
+.sess .kind.code { background: var(--kind-code-bg); color: var(--kind-code-fg); }
+/* 터미널 대화: 색 없이 테두리만 — 컴퓨터 이름이 길면 줄임 */
+.sess .kind.local {
+  background: transparent; color: var(--text-3); box-shadow: inset 0 0 0 1px var(--line);
+  max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sess.unread .sdot { background: var(--accent); border-color: var(--accent); }
+.sess.unread .st { color: var(--text); font-weight: 600; }
+.sess.unread .sk { color: var(--accent); }
+/* 정한 방 이름 되돌리기 ↺ — 줄에 마우스를 올리면 */
+.sess-reset {
+  flex: 0 0 auto; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px;
+  display: none; align-items: center; justify-content: center;
+  background: transparent; color: var(--text-3); cursor: pointer;
+}
+.sess:hover .sess-reset { display: inline-flex; }
+.sess-reset:hover { background: var(--hover); color: var(--text); }
+/* '이동' 단추 */
+.go-btn {
+  flex: 0 0 auto; height: 18px; padding: 0 6px; margin-left: 1px;
+  font-size: 11px; font-weight: 600; line-height: 16px; letter-spacing: .02em;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-xs);
+  background: var(--btn-bg, transparent); color: var(--text-2); cursor: pointer;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+.go-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.go-btn:active { background: var(--press); }
+
+/* ── 칸 너비별 정보량(container col) — 위 규칙들을 덮으므로 그 뒤에 ── */
+@container col (max-width: 210px) {
+  .meter { --reset-lines: 1; }
+  .reset .abs, .reset .rel { display: none; }
+  .reset .rel-short { display: inline; color: var(--text-2); }
+  .sub-line .rel { display: none; }
+  .sub-line .rel-short { display: inline; }
+  .sess .kind { display: none; }
+  .kv .x.opt { display: none; }
+  .kv .k { width: 60px; flex-basis: 60px; }
+  .col-sub .org { display: none; }
+}
+@container col (min-width: 290px) {
+  .meter { --reset-lines: 1; }
+  .reset .abs, .reset .rel { display: inline; }
+  .reset .sep { display: inline; color: var(--text-3); }
+  .kv .k { width: 72px; flex-basis: 72px; }
+  .kv { gap: 8px; }
+}
+@container col (min-width: 340px) {
+  .sess { gap: 7px; }
+  .block-head { font-size: 12px; }
+}
+
+/* 세션 목록의 프로젝트 머리 줄 — 세션 줄과 같은 높이 */
+.sess-proj {
+  flex: 0 0 var(--row-h); height: var(--row-h); display: flex; align-items: center; gap: 5px; padding: 0 2px; margin-top: 0;
+  font-size: 10.5px; font-weight: 650; color: var(--text-2); letter-spacing: .01em; min-width: 0;
+}
+.sess-proj svg { flex: 0 0 auto; opacity: .75; }
+.sess-proj .sp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sess-proj .sp-n { flex: 0 0 auto; font-weight: 500; color: var(--text-3); font-size: 10px; }
+.sess-proj.none { color: var(--text-3); font-weight: 600; }
+.sess-proj.cut { display: none; }
+.sess-proj ~ .sess { padding-left: 10px; }
+
+/* ── 요약 칸 게이지(설정 meterStyle 'ring' — 12-13 11:24 새로 디자인): 한도마다 둥근 게이지 · 작은 회색 이름표 · 세션 한 줄 ── */
+/* 늘 한 줄(12-13 11:31 '두줄을 한줄로') — 게이지가 넷이면 그만큼 작게 */
+.rg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.rg { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.rg-dial { position: relative; width: min(54px, 100%); aspect-ratio: 1; }
+.rg-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.rg-track { fill: none; stroke: var(--track, var(--line)); stroke-width: 5; }
+.rg-track.none { stroke-dasharray: 2 4; }
+.rg-arc { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+/* 단계 색은 다이얼에 --rg-c 로 — 호(arc)와 테마별 레일(themes.css)이 같이 씀 */
+.rg-dial.lv0 { --rg-c: var(--lv0); } .rg-dial.lv1 { --rg-c: var(--lv1); } .rg-dial.lv2 { --rg-c: var(--lv2); }
+.rg-dial.lv3 { --rg-c: var(--lv3); } .rg-dial.lv4 { --rg-c: var(--lv4); }
+.rg-arc { stroke: var(--rg-c, var(--text-3)); }
+.rg-num {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text);
+}
+.rg-num small { font-size: 9px; font-weight: 600; margin-left: 1px; color: var(--text-2); }
+.rg-num.none { color: var(--text-3); font-weight: 600; font-size: 11px; letter-spacing: 0; }
+.rg-t { min-height: 14px; display: flex; align-items: center; justify-content: center; max-width: 100%; }   /* 늘어난 양 자리 — 없어도 비워 둠(칸마다 높이 같게) */
+.rg-l {
+  margin-top: 5px; font-size: 10.5px; font-weight: 650; color: var(--text-2);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* 리셋 글은 칸 폭(57px)에서 잘리지 않게('28일 23시…') 양옆 틈으로 나가게 둠. 작은 칸(#board.tiny)은 아래에서 줄임 */
+.rg-w { font-size: 10px; color: var(--text-3); white-space: nowrap; min-height: 13px; }
+@media (prefers-reduced-motion: reduce) { .rg-arc { transition: none; } }
+.rg .trend { margin-top: 2px; font-size: 9.5px; }
+.rg-row { margin: 4px 0 2px; }
+/* 게이지 수에 맞춘 크기(12-13 11:33) — 둘이면 크게, 셋이면 보통, 넷이면 작게 */
+.rg-row:has(> .rg:nth-child(2):last-child) .rg-dial { width: min(68px, 100%); }
+.rg-row:has(> .rg:nth-child(2):last-child) .rg-num { font-size: 18px; }
+.rg-row:has(> .rg:nth-child(4)) .rg-dial { width: min(44px, 100%); }
+.rg-row:has(> .rg:nth-child(4)) .rg-num { font-size: 12px; }
+.rg-row:has(> .rg:nth-child(4)) .rg-num small { display: none; }
+.rg-row:has(> .rg:nth-child(4)) .rg-l { font-size: 9.5px; }
+#board.measuring.fitmin .sess-empty { min-height: calc(2 * var(--row-h)); }
+.rg-t:empty { display: none; }   /* 자리 맞춤: 빈 자리는 비워 두지 않음(12-16 02:01) */
+/* API 사용량: 고른 프로젝트 줄 — 이름이 길 수 있어 이름 칸을 넓힘 */
+.kv.proj .k { width: auto; flex: 1 1 58px; min-width: 40px; }
+/* OpenClaw 비용 동그라미 — '$'는 작게 */
+.rg-cost .rg-num small.cur { font-size: 9px; font-weight: 600; margin: 0 1px 0 0; color: var(--text-2); }
+/* 더보기 · 접기(한 번에 5줄, 그 묶음만): 두 단추를 한 줄에 */
+.more-btn.fold-btn { align-self: flex-start; margin-top: -18px; margin-left: auto; }
+.block > .more-btn[hidden] + .fold-btn { margin-top: 0; }
+.block > .kv + .more-btn, .block > .kv.x-more + .more-btn { margin-top: 2px; }
+/* 펼치기 전 높이를 잴 때(layout.js limitOpenCols): 더 편 줄을 잠깐 뺌 */
+#board.measuring-closed .x-more, #board.measuring-closed .fold-btn { display: none !important; }
+/* 누르면 열리는 줄: 세션 · 생성물 — 손가락 모양, 올리면 옅은 바탕 */
+.sess.can-go, .hg-row.can-go { cursor: pointer; }
+.sess.can-go .st { cursor: pointer; }
+.sess.can-go .st:hover { text-decoration: none; }
+.sess.can-go:hover, .hg-row.can-go:hover { background: var(--hover); }
+.sess.can-go.editing, .sess.can-go.editing .st { cursor: text; }
+/* 누르면 기간을 고르는 동그라미(Higgsfield 'N일 사용' · 'N일 생성'). 이름표의 기간(.pv)은 평소에도 밑줄(09-menu.css 끝 '고르기 글') */
+.rg.rg-pick { cursor: pointer; border-radius: var(--radius-sm); }
+.rg.rg-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── 넓은 칸(격자 2~3칸) · Higgsfield 두 단 ── */
+/* .col-wide = 머리 아래를 감싼 틀, .col-side.a 왼쪽(크레딧 · 최근 사용량 · 모델 묶음) · .col-side.b 오른쪽(생성물 · 크레딧 내역).
+   두 단이 되는 기준 = 그 칸이 격자에서 실제로 2칸 이상을 차지할 때(.col.wide — layout.js applyBoardPlace가 붙임).
+   칸의 px 폭(@container)으로 따지던 것은 뺌 — 창 크기에 따라 저절로 바뀌지 않게(12-17). 세션을 아래에 두기로 한 칸은 .col-wide 자체가 없음(cards.js) */
+.col-wide { display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.col-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.col.wide > .col-wide { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); column-gap: 18px; align-items: start; }
+.col.wide > .col-wide > .col-side.b > .block:first-child { border-top: 0; padding-top: 0; }
+.rg-ws { display: none; }   /* 짧은 초기화 시간 — 작은 칸에서만(아래) */
+.rg-t.rg-usd { white-space: nowrap; font-size: 10px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+/* 세션 줄에 올리면 '이동' 버튼 왼쪽으로 시각 글이 3.8~8.7px 삐져나옴 → 버튼이 뜰 때 시각은 숨김(자리는 그대로) */
+html #board .sess:hover > .sk, html #board .sess:focus-within > .sk { visibility: hidden; }
+/* 100% 게이지 숫자(38.1px)가 고리 안지름(37.1px)에 닿음 — cards-meters.js ringGauge에서 p >= 100이면 class 'full' */
+.rg-num.full { font-size: 13px; letter-spacing: -.04em; }
+.rg-num.full small { font-size: 8px; margin-left: 0; }
+
+/* ── 작은 칸의 글자 굵기(#board.small = 칸 배율 90% 아래 — layout.js SMALL_ZOOM) ──
+   작게 그린 글자는 같은 굵기여도 획 사이가 메워져 진하고 빽빽해 보임 → 한 단계씩 낮춤(650→580 · 600→520 · 700→620 · 780→680).
+   12-17. 500 아래는 그대로(더 낮추면 흐려짐) */
+#board.small .col-name, #board.small .meter-num, #board.small .sess-proj, #board.small .rg-l { font-weight: 580; }
+#board.small .plan, #board.small .svc, #board.small .meter-label, #board.small .block-head, #board.small .badge, #board.small .kv .v,
+#board.small .meter-num .trend, #board.small .sess.unread .st, #board.small .go-btn, #board.small .sess-proj.none,
+#board.small .rg-num small, #board.small .rg-num.none, #board.small .hg-now b, #board.small .hg-c { font-weight: 520; }
+#board.small .meter-num .trend.zero, #board.small .hg-c.word { font-weight: 500; }   /* 원래 500인 것은 그대로 */
+#board.small .api-live { font-weight: 620; }
+#board.small .rg-num { font-weight: 680; }
+
+/* ── 작은 칸(#board.tiny = 칸 배율 80% 아래 — layout.js) ── */
+/* 12-13 17:16: 글자를 더 줄이지 않고, 좁아진 칸에 맞게 덜어 냄 — 동그라미 아래 리셋 시각 · 늘어난 양 줄은 뺌(동그라미에 마우스를
+   올리면 보임) · 요금제 꼬리표 옆 글 줄임 · 세션 줄의 시각은 유지 */
+#board.tiny .rg-w, #board.tiny .rg-t { display: none; }
+#board.tiny .rg-row { gap: 2px; }
+#board.tiny .rg-l { font-size: 10px; margin-top: 3px; }
+#board.tiny .rg-num { font-size: 13px; }
+#board.tiny .rg-num small { display: none; }
+#board.tiny .sub-line .rel { display: none; }
+#board.tiny .block-head .lg, #board.tiny .kv .x { display: none; }
+#board.tiny .rg-cost .rg-num small.cur { display: inline; font-size: 8px; }   /* 작은 칸에서도 '$'는 남김(뜻이 바뀌므로) */
+/* 동그라미 아래 초기화 시간: 짧은 꼴만(전에는 통째로 빠졌음 — 12-16 00:02) */
+#board.tiny .rg-w.has-s { display: block; font-size: 9.5px; min-height: 12px; }
+#board.tiny .rg-w.has-s .rg-wf { display: none; }
+#board.tiny .rg-w.has-s .rg-ws { display: inline; }
+#board.tiny .rg-w { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* 게이지 이름표 '현재 · 5시간'이 1px 모자라 '현재 · 5…'로 잘림 → 줄이지 않음 */
+#board.tiny .rg-l { max-width: none; overflow: visible; text-overflow: clip; }
+/* 넓은 칸에서 '요금제 갱신 12/18(금) ·' 뒤가 비는 것 — 짧은 꼴('1일 뒤')을 보임 */
+#board.tiny .sub-line .rel-short { display: inline; }

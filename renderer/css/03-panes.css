@@ -1,0 +1,172 @@
+/*
+ * css/03-panes.css — 칸 판(#panes): 허브 칸 · 방(세션) 칸 · 칸 머리 · 나눔선 · 아래로 쌓기 · 허브 접기 · 접은 방 목록(#room-rail).
+ *   싣는 곳: renderer/index.html — 셋째(02-bar 다음). 동작은 panes*.js(칸 놓기 · 나눔선 끌기 · 접기), 방 화면은 main이 칸 몸통 위에 얹음.
+ *   조심
+ *   - 방 화면(WebContentsView)은 페이지 위에 얹히므로 칸 몸통(.pane-body)에 그린 것은 방이 떠 있으면 안 보인다.
+ *   - 너비 값이 panes.js와 짝: #room-rail 132px = RAIL_W, 나눔선 잡는 폭 --div-grab = panes-sync.js sendRoomLayout이 들여 놓는 폭.
+ *   - 방 칸 머리의 줄임 규칙은 방 칸 폭(container pane)을 따른다.
+ */
+
+/* ── 칸 판 · 칸 ── */
+#panes { flex: 1 1 auto; min-height: 0; display: flex; overflow: hidden; }
+.pane {
+  position: relative; display: flex; flex-direction: column;
+  flex: 1 1 0; min-width: var(--pane-min, 300px); min-height: 0; overflow: hidden;   /* --pane-min: 칸이 많으면 panes.js가 창 폭에 맞춰 줄임 */
+}
+
+/* ── 칸 머리(방 칸 · 방을 연 동안의 허브 칸) ── */
+.pane-head {
+  flex: 0 0 var(--pane-head-h); height: var(--pane-head-h);
+  display: flex; align-items: center; gap: 2px; padding: 0 6px;
+  background: var(--bar-bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.hub .hub-head { display: none; }
+.hub.with-head .hub-head { display: flex; }
+.pane-titles {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; padding: 0 6px;
+  overflow: hidden; white-space: nowrap;
+}
+.pane-title { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pane-sub { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+/* 제목이 길면 계정 이름(.pane-sub)까지 16px로 눌렸음 → 계정 이름은 제 너비(많아야 제목 자리의 40%)를 지키고 제목만 줄임 */
+.pane-titles .pane-sub { flex: 0 0 auto; max-width: 40%; }
+.pane.room.active .pane-head { box-shadow: inset 0 -2px 0 var(--accent); }   /* 지금 초점이 있는 방 칸 (테마가 꾸밈을 덮을 수 있음) */
+.pane-btn {
+  flex: 0 0 auto; height: 22px; display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 7px; border: 0; border-radius: var(--radius-xs); background: transparent;
+  color: var(--text-2); font-size: 11.5px; cursor: pointer; white-space: nowrap;
+  transition: background-color .12s, color .12s;
+}
+.pane-btn:hover { background: var(--hover); color: var(--text); }
+.pane-btn:active { background: var(--press); }
+.pane-btn.close { padding: 0 5px; }
+/* 방 머리가 좁아지면 버튼 이름을 차례로 접음: 640px 아래 = 새 창 · 분할 → 400px 아래 = 접기까지(아이콘만) */
+@container pane (max-width: 640px) { .pane-btn.to-win span, .pane-btn.split span { display: none; } }
+@container pane (max-width: 470px) { .pane-btn { padding: 0 5px; } }
+@container pane (max-width: 400px) { .pane-btn.fold span { display: none; } }
+.pane-btn[hidden] { display: none; }
+@container pane (max-width: 360px) { .pane-sub { display: none; } }
+/* 220px 아래로 좁아지면 제목이 4px만 남음 → '뒤로' 글자와 '새 창' 버튼을 접어 제목 자리를 냄(위 470px 규칙의 여백을 덮음) */
+@container pane (max-width: 220px) {
+  .pane-btn.back span { display: none; }
+  .pane-btn.to-win { display: none; }
+  .pane-btn { padding: 0 3px; }
+}
+.pane.room { container: pane / inline-size; }
+
+/* 세션 칸 머리의 확대 · 축소(12-16 09:36) — − 100% +. 배율을 바꾼 칸은 숫자를 강조색으로.
+   좁은 칸에서는 숫자 → 버튼 차례로 뺌(Ctrl+휠은 그대로) */
+.pane-zoom {
+  display: flex; align-items: center; gap: 0; flex: 0 0 auto; margin-right: 2px;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.pane-zoom .pane-btn { padding: 0 6px; min-width: 22px; justify-content: center; border-radius: 0; font-variant-numeric: tabular-nums; }
+.pane-zoom .pane-btn.zoom-out { border-radius: 5px 0 0 5px; font-size: 14px; }
+.pane-zoom .pane-btn.zoom-in { border-radius: 0 5px 5px 0; font-size: 14px; }
+.pane-zoom .zoom-pct { min-width: 42px; font-size: 11px; color: var(--text-3); }
+.pane-zoom .zoom-pct.changed { color: var(--accent); font-weight: 600; }
+@container pane (max-width: 520px) { .pane-zoom .zoom-pct:not(.changed) { display: none; } }
+@container pane (max-width: 380px) { .pane-zoom { display: none; } }
+
+/* ── 칸 몸통 ── */
+.pane-body { position: relative; flex: 1 1 auto; min-height: 0; background: var(--surface); }
+.pane-wait {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--text-3); font-size: 12px;
+}
+body.rooms-hidden .pane-wait .spin { display: none; }
+body.rooms-hidden .pane-wait .wait-text::after { content: ' (잠시 가려 둠)'; }
+html[lang=en] body.rooms-hidden .pane-wait .wait-text::after { content: ' (hidden for now)'; }   /* 영어판 */
+/* 메뉴 · 보기 판이 방 위로 내려올 때: 방 화면을 숨긴 자리에 방금 찍은 그림(panes-sync.js setRoomSnap — 12-16 노트북 실물 검수) */
+.pane-snap {
+  position: absolute; z-index: 1; background-repeat: no-repeat; background-size: 100% 100%; pointer-events: none;
+}
+.pane-body.covered .pane-wait { visibility: hidden; }
+
+/* ── 나눔선 ── */
+/* 보이는 선은 1px, 잡는 자리는 양쪽으로 6px씩(모두 13px).
+   방 화면은 페이지 위에 얹혀 이 자리를 덮으므로, panes-sync.js sendRoomLayout이 나눔선에 닿는 쪽을 --div-grab만큼 들여 놓음
+   (12-16 03:00 — 전에는 방과 방 사이에서 실제로 잡히는 폭이 1px) */
+:root { --div-grab: 6px; }
+.divider {
+  position: relative; flex: 0 0 1px; background: var(--line); cursor: col-resize; z-index: 2;
+}
+.divider::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--div-grab)); }
+.divider::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 3px; border-radius: 2px;
+  background: var(--accent); opacity: 0; transition: opacity .15s;
+}
+.divider:hover::after, .divider.active::after { opacity: .7; }
+body.resizing { cursor: col-resize; }
+body.resizing .pane { pointer-events: none; }
+
+/* 세션을 아래로 쌓기(설정 roomStack 'v' — panes.js applyStack이 열 · 줄과 칸마다의 자리를 줌):
+   #panes가 격자가 되고 방 사이 나눔선은 가로선(.divider.h) */
+#panes.stack-v { display: grid; }
+#panes.stack-v > .pane { min-width: 0; min-height: 0; }
+#panes.stack-v > #room-rail { min-height: 0; }
+.divider.h { cursor: row-resize; }
+.divider.h::before { inset: calc(-1 * var(--div-grab)) 0; }
+.divider.h::after { top: -1px; bottom: auto; left: 0; right: 0; width: auto; height: 3px; }
+body.resizing.rows { cursor: row-resize; }
+
+/* ── 허브 칸 접기(방이 열려 있을 때) ── */
+/* .pane.hub.folded = 좁은 띠(panes.js HUB_FOLD_W). 띠에는 펴기 단추(.hub-rail)만 */
+.hub-rail { display: none; }
+.pane.hub.folded { min-width: 0; }
+.pane.hub.folded > .pane-head, .pane.hub.folded > #hub-scroll { display: none; }
+.pane.hub.folded > .hub-rail {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 auto; width: 100%; padding: 10px 0;
+  background: var(--bar-bg); border: 0; color: var(--text-2); font: inherit; font-size: 11px; cursor: pointer; -webkit-app-region: no-drag;
+}
+.pane.hub.folded > .hub-rail span { writing-mode: vertical-rl; letter-spacing: 2px; }
+.pane.hub.folded > .hub-rail:hover { color: var(--text); background: var(--hover); }
+.pane.hub.folded > .hub-rail:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ── 접은 방 목록(#room-rail — panes-rooms.js roomRailEl) ── */
+/* 창 오른쪽 끝의 좁은 세로 목록, 줄 하나 = 접은 세션 하나(12-16 02:16). 너비는 panes.js RAIL_W와 같게 */
+#room-rail {
+  flex: 0 0 132px; min-width: 0; display: flex; flex-direction: column;
+  border-left: 1px solid var(--line); background: var(--bar-bg); overflow: hidden;
+}
+#room-rail .rr-head {
+  flex: 0 0 var(--pane-head-h); display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  font-size: 11.5px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+#room-rail .rr-n { font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#room-rail .rr-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 2px;
+}
+#room-rail .rr-row { position: relative; display: flex; align-items: stretch; min-width: 0; border-radius: var(--radius-xs); }
+#room-rail .rr-row:hover { background: var(--hover); }
+/* 줄 사이 선: 그림자로 그으면 둥근 모서리를 따라 휘어서 곧은 선(::after)으로 */
+#room-rail .rr-row + .rr-row::after {
+  content: ''; position: absolute; left: 8px; right: 8px; top: -1.5px; height: 1px; background: var(--line); pointer-events: none;
+}
+/* 줄 = 제목 두 줄 + 계정 · 서비스 한 줄 */
+#room-rail .rr-open {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px 8px 6px 8px;
+  background: none; border: 0; cursor: pointer; text-align: left; color: var(--text);
+}
+#room-rail .rr-t {
+  font-size: 12px; line-height: 16px; font-weight: 550; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; word-break: break-word;
+}
+#room-rail .rr-a {
+  display: flex; align-items: baseline; gap: 5px; min-width: 0;
+  font-size: 10.5px; line-height: 14px; color: var(--text-3); white-space: nowrap;
+}
+#room-rail .rr-who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#room-rail .rr-svc { flex: 0 0 auto; font-weight: 600; background: none; padding: 0; }
+/* 닫기 ×: 줄 오른쪽 위에 얹힘 — 마우스를 올린 때만 */
+#room-rail .rr-x {
+  position: absolute; right: 3px; top: 4px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 0; border-radius: var(--radius-xs); color: var(--text-3); cursor: pointer; opacity: 0;
+}
+#room-rail .rr-row:hover .rr-x, #room-rail .rr-x:focus-visible { opacity: 1; }
+#room-rail .rr-x:hover { background: var(--press); color: var(--text); }
+#room-rail .rr-open:focus-visible, #room-rail .rr-x:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 설정을 연 채 창이 좁으면(360 + 132px 아래) 접은 목록을 잠깐 감추고 그 자리까지 설정이 씀 — 목록 옆에서는 설정이 160px밖에 안 남아 이름이 한 글자씩 꺾였음.
+   설정을 닫으면 다시 보임. 창은 360px까지 좁힐 수 있게 그대로 둠(12-16 22:28 시안 4 가) */
+@media (max-width: 491px) { #panes:has(#settings-wrap.open) > #room-rail { display: none; } }

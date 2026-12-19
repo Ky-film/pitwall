@@ -1,0 +1,18 @@
+/* css/12-logo.css — PitwAll 글자 로고의 움직임(tools/logo/build.py가 만듦 — 손으로 고치지 말 것).
+   점 다섯(빨빨빨노초)이 하나씩 켜졌다 거꾸로 꺼지고, I 위 원은 마지막 켜진 점 색을 따라감. 5초 한 바퀴.
+   꺼진 색은 --logo-off(테마마다 themes.css에서 바꿀 수 있음). 움직임 줄이기 설정이면 초록으로 멈춤. */
+.pw-logo { display: block; height: 100%; width: auto; overflow: visible; }
+.pw-logo .lg-c { fill: #2fbf71; animation: lg-c 5s infinite; }
+.pw-logo .lg-glow { opacity: .18; }
+@keyframes lg-c { 0%,5.9% { fill: var(--logo-off, #3a3e46); } 6%,29.9% { fill: #e2402d; } 30%,37.9% { fill: #f5c518; } 38%,59.9% { fill: #2fbf71; } 60%,67.9% { fill: #f5c518; } 68%,91.9% { fill: #e2402d; } 92%,100% { fill: var(--logo-off, #3a3e46); } }
+.pw-logo .lg-l0 { fill: #e2402d; animation: lg-l0 5s infinite; }
+@keyframes lg-l0 { 0%,5.9% { fill: var(--logo-off, #3a3e46); } 6%,91.9% { fill: #e2402d; } 92%,100% { fill: var(--logo-off, #3a3e46); } }
+.pw-logo .lg-l1 { fill: #e2402d; animation: lg-l1 5s infinite; }
+@keyframes lg-l1 { 0%,13.9% { fill: var(--logo-off, #3a3e46); } 14%,83.9% { fill: #e2402d; } 84%,100% { fill: var(--logo-off, #3a3e46); } }
+.pw-logo .lg-l2 { fill: #e2402d; animation: lg-l2 5s infinite; }
+@keyframes lg-l2 { 0%,21.9% { fill: var(--logo-off, #3a3e46); } 22%,75.9% { fill: #e2402d; } 76%,100% { fill: var(--logo-off, #3a3e46); } }
+.pw-logo .lg-l3 { fill: #f5c518; animation: lg-l3 5s infinite; }
+@keyframes lg-l3 { 0%,29.9% { fill: var(--logo-off, #3a3e46); } 30%,67.9% { fill: #f5c518; } 68%,100% { fill: var(--logo-off, #3a3e46); } }
+.pw-logo .lg-l4 { fill: #2fbf71; animation: lg-l4 5s infinite; }
+@keyframes lg-l4 { 0%,37.9% { fill: var(--logo-off, #3a3e46); } 38%,59.9% { fill: #2fbf71; } 60%,100% { fill: var(--logo-off, #3a3e46); } }
+@media (prefers-reduced-motion: reduce) { .pw-logo .lg-c, .pw-logo [class^="lg-l"] { animation: none; } }

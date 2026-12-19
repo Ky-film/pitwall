@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko" data-look="basic" data-mode="dark" data-platform="win32">
+<head>
+  <meta charset="utf-8">
+  <!-- 따로 연 계정 창의 윗줄 — 허브와 같은 규칙: 이 폴더 파일만, 인라인 스크립트·style 속성 없음 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>세션</title>
+  <!-- 색·글꼴은 허브와 같은 themes.css, 윗줄 모양은 roomwin.css -->
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="roomwin.css">
+</head>
+<body>
+  <!-- 윗줄: 빈 곳을 잡고 끌면 창이 옮겨짐. 오른쪽(윈도우)·왼쪽(맥)은 창 단추 자리 -->
+  <header class="rw-bar">
+    <button id="rw-back" class="rw-btn" type="button" title="뒤로" aria-label="뒤로">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <span id="rw-title" class="rw-title"></span>
+    <span id="rw-acc" class="rw-acc"></span>
+    <!-- 허브 창의 옆 칸으로 되돌리기(12-16 02:43) -->
+    <button id="rw-topane" class="rw-btn rw-pin" type="button" title="이 세션을 허브 창의 세션 화면으로 옮기기" aria-label="이 세션을 허브 창의 옆 칸으로 옮기기">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M12 5v14"/><path d="M16 12h-1"/></svg><span class="rw-label">허브에 넣기</span>
+    </button>
+    <button id="rw-pin" class="rw-btn rw-pin" type="button" title="이 창을 항상 위에" aria-label="이 창을 항상 위에" aria-pressed="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3H6l4-3z"/><path d="M12 13v7"/></svg><span class="rw-label">항상 위</span>
+    </button>
+  </header>
+  <script src="i18n-en.js"></script>   <!-- 영어 사전 -->
+  <script src="i18n.js"></script>      <!-- 화면 글 언어(?lang=en) -->
+  <script src="roomwin.js"></script>
+</body>
+</html>

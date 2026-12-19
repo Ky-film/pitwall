@@ -1,0 +1,347 @@
+{
+ "main.js": [
+  "[시작] 저장 폴더:",
+  "계정 수:"
+ ],
+ "renderer/app.js": [
+  "[이름 바꾸기] 저장 실패"
+ ],
+ "renderer/index.html": [
+  "칸 자동",
+  "칸 크기 고정",
+  "칸 크기 고정 (Ctrl + 휠로 배율 바꾸기 · Ctrl + 0 자동)"
+ ],
+ "renderer/panes-rooms.js": [
+  "방 열기 실패"
+ ],
+ "renderer/settings.js": [
+  "[화면] 테마 바꾸기",
+  "설정 저장 실패"
+ ],
+ "renderer/widget-input.js": [
+  "겹침",
+  "넘침",
+  "반줄",
+  "잘림",
+  "칸밖",
+  "화면넘침"
+ ],
+ "src/api-usage.js": [
+  "(() => {\n  if (/platform\\.openai\\.com\\/(login|auth)|auth\\.openai\\.com/.test(location.href)) return 'LOGIN';\n  const t = (document.querySelector('main') || document.body).innerText || '';\n  const m = /(Credit remaining|Credit balance|크레딧 잔액|남은 크레딧)\\s*\\n?\\s*([^\\n]{1,24})/i.exec(t);\n  return m ? JSON.stringify({ balance: m[2].trim() }) : '';\n})()"
+ ],
+ "src/characters.js": [
+  "배터리"
+ ],
+ "src/claude-api.js": [
+  "JSON이 아닌 응답 (HTTP ${res.status})",
+  "로그인 필요 (HTTP ${status})"
+ ],
+ "src/env-check.js": [
+  "(^|[^\\w가-힣])${escRe(w)}(?![\\w가-힣])",
+  "없음",
+  "원격"
+ ],
+ "src/feed-watch.js": [
+  "[알림] 사건 찾기 오류 — 기록을 비우고 다시",
+  "[알림] 확인 실패"
+ ],
+ "src/higgs-assets-page.js": [
+  "상세 창이 닫히지 않음",
+  "상세 창이 열리지 않음"
+ ],
+ "src/higgs-gen-page.js": [
+  "input[placeholder*=\"검색\"], input[placeholder*=\"Search\"]",
+  "모델",
+  "종횡비",
+  "품질"
+ ],
+ "src/higgs-price-page.js": [
+  "input[placeholder*=\"검색\"], input[placeholder*=\"Search\"]",
+  "길이",
+  "모델",
+  "모델 고르기 창을 못 찾음",
+  "종횡비",
+  "품질"
+ ],
+ "src/higgs-prices.js": [
+  " && !![...document.querySelectorAll('button')].find((b) => /^(모델|Model|품질|Quality|종횡비|Aspect ratio)$/.test(b.getAttribute('aria-label') || ''))",
+  "!![...document.querySelectorAll('button')].find((b) => /생성하기|Generate/i.test(b.innerText))",
+  "[Higgsfield 값] 배우기 실패",
+  "[Higgsfield 값] 배움",
+  "[Higgsfield 값] 읽음",
+  "[Higgsfield 값] 저장 실패",
+  "[Higgsfield 값] 화면 읽기 실패",
+  "만들기 화면이 뜨지 않음(로그인이 풀렸거나 화면이 바뀜)",
+  "시간 안에 끝나지 않음",
+  "영상",
+  "이미지",
+  "읽은 모델이 너무 적음(${table.models.length}개)"
+ ],
+ "src/logger.js": [
+  "$1=[가림]",
+  "$1[가림]",
+  "${time(d)} WARN  하루 기록 5MB를 넘어 오늘은 더 남기지 않음\n",
+  "[${tag} 화면] ${e.message}${where}",
+  "[${tag}] 불러오기 실패 ${code} ${desc} ${path.basename(String(url || ''))}",
+  "[${tag}] 화면 프로세스 멈춤 ${d?.reason} (코드 ${d?.exitCode})",
+  "[${tag}] 화면이 다시 응답함",
+  "[${tag}] 화면이 응답하지 않음",
+  "[가림]",
+  "sk-ant-[가림]",
+  "──────── AI 허브 ${version} 켬 · ${process.platform} ${process.getSystemVersion?.() || ''} · Electron ${process.versions.electron}",
+  "보조 프로세스 멈춤 ${d?.type} ${d?.reason} (코드 ${d?.exitCode})",
+  "잡히지 않은 오류 ${fmt([e])}",
+  "처리 안 된 약속 거절 ${fmt([e])}",
+  "허브_${today}.log",
+  "화면 프로세스 멈춤 ${d?.reason} (코드 ${d?.exitCode}) ${safeUrl(wc)}"
+ ],
+ "src/login-window.js": [
+  "[로그인] ${svc ? svc.label : kind} — 다른 방법으로도 막혀 처음 화면부터 한 번 다시 엶",
+  "[로그인] ${svc ? svc.label : kind} — 로그인이 막힘(${isMain ? '창' : '작은 창'}, ${account.ua === 'firefox' ? '다른 방법' : '기본'}) → 안내",
+  "[로그인] ${svc ? svc.label : kind} — 앱 안 로그인이 막혀 다른 방법(파이어폭스 이름)으로 다시",
+  "[로그인] ${svc ? svc.label : kind} — 작은 창이 막혀 다음 시도부터 다른 방법(파이어폭스 이름)",
+  "[로그인] OpenClaw 연결하기 창 — 비용 숫자가 보임",
+  "기본",
+  "다른 방법",
+  "작은 창",
+  "창"
+ ],
+ "src/main/background.js": [
+  "[세션] 다른 컴퓨터 대화 읽기 실패",
+  "[전원] 깨어남 알림을 못 붙임",
+  "[전원] 절전에서 깨어남 — 잠깐 뒤 새로 읽음"
+ ],
+ "src/main/hub-window.js": [
+  "[허브] 화면 불러오기 실패",
+  "허브"
+ ],
+ "src/main/ipc/agy.js": [
+  "[안티그래비티] PowerShell 창 실패",
+  "[안티그래비티] 로그인 창 띄움",
+  "[안티그래비티] 설치 창 띄움",
+  "[안티그래비티] 터미널 창 실패"
+ ],
+ "src/main/ipc/feedback.js": [
+  "[의견] 보내기 실패",
+  "[의견] 보냄",
+  "사진 ${imgs.length}"
+ ],
+ "src/main/ipc/logs-env.js": [
+  "[설정] 기록 폴더 열기",
+  "[환경 점검] ${r.ms}ms · 정상 ${count('ok')} · 없음 ${count('none')} · 실패 ${count('fail')}",
+  "[환경 점검] 실패"
+ ],
+ "src/main/ipc/settings.js": [
+  "[설정] 기본값으로 초기화(이전 설정은 settings.before-reset.json)",
+  "[설정] 초기화 전 설정으로 되돌림"
+ ],
+ "src/main/ipc/update.js": [
+  "OpenClaw 세션 최근순 · 그룹 묶음",
+  "새 버전을 받지 못했어요 — 한동안 진행이 없었어요",
+  "새 버전을 확인하지 못했어요 — 인터넷 연결을 확인해 주세요",
+  "새 버전이 실행되지 않아 이전 버전으로 되돌렸어요."
+ ],
+ "src/main/room-windows.js": [
+  "[방 창] 윗줄 불러오기 실패",
+  "방 창"
+ ],
+ "src/main/rooms.js": [
+  "[${tag}] 화면을 다시 불러옴",
+  "[${tag}] 화면이 계속 멈춰 다시 불러오기를 그만둠",
+  "방"
+ ],
+ "src/main/status.js": [
+  "[늘어난 사용량] 기록 실패",
+  "[상태]",
+  "[상태] 덧붙이는 값 계산 실패",
+  "[알림] 사건 찾기 실패"
+ ],
+ "src/main/theme.js": [
+  "[테마] 창 재질 실패"
+ ],
+ "src/main/tray.js": [
+  "[바탕 화면 알림]",
+  "[알림] 실패",
+  "| 소리"
+ ],
+ "src/mcp-host.js": [
+  "[MCP] 꺼짐",
+  "[MCP] 도구",
+  "[MCP] 연결",
+  "[MCP] 열지 못함",
+  "[MCP] 켜짐",
+  "[MCP] 토큰 새로 만듦"
+ ],
+ "src/phone-sync.js": [
+  "[폰·웹] 연결 코드를 새로 만듦 — 옛 코드로 연결된 웹앱·위젯은 풀림",
+  "[폰·웹] 열쇠 파일 쓰기 실패: ${e.code || e.message}",
+  "보냄",
+  "아직 안 보냄",
+  "저장소 정보 없음"
+ ],
+ "src/poller.js": [
+  " · 상세 이어 읽는 중",
+  " · 프롬프트 ${g.filter((x) => x.prompt).length}${higgsPending(id) ? ' · 상세 이어 읽는 중' : ''}",
+  "(이메일)",
+  "[Higgsfield 생성물] ${Math.round((Date.now() - t0) / 1000)}초 · 생성물 ${g.length} · 썸네일 ${g.filter((x) => x.thumb).length}",
+  "[Higgsfield 생성물] 읽기 실패:",
+  "[읽기] ${account.service || 'claude'} 칸 실패:",
+  "[읽기] ${account.service} API 사용량 실패:",
+  "[읽기] ${account.service} 읽은 글(앞 1200자):",
+  "덧붙이는 정보",
+  "세션 목록"
+ ],
+ "src/services/antigravity.js": [
+  "(이메일)",
+  "[안티그래비티] agy usage 글(켤 때 한 번):",
+  "[안티그래비티] conversations list 글(켤 때 한 번):",
+  "개",
+  "안티그래비티"
+ ],
+ "src/services/browser-ua.js": [
+  "[OpenClaw] 미리 넣기 등록 실패:",
+  "[로그인] 파이어폭스 이름 준비 실패:"
+ ],
+ "src/services/chatgpt.js": [
+  "[읽기] chatgpt 대화 목록 못 읽음:",
+  "[읽기] chatgpt 대화 목록 못 읽음: HTTP"
+ ],
+ "src/services/cli-env.js": [
+  "${p.split(require('path').delimiter).length}곳",
+  "[명령 환경] 사용자 PATH",
+  "못 얻음 — 흔한 설치 폴더만 씀"
+ ],
+ "src/services/gemini.js": [
+  "[다시] 기본 브라우저 이름으로 다시 읽음",
+  "[다시] 화면 밖 보이는 창으로 다시 읽음",
+  "[주소] ${page}\n[글 길이] ${text.length}\n[브라우저 이름] ${account.ua === 'firefox' ? '파이어폭스' : '기본'}\n${(diag || []).join('\\n')}\n\n${text.slice(0, 4000)}",
+  "기본",
+  "오전",
+  "오후",
+  "제미나이",
+  "주간 한도",
+  "파이어폭스",
+  "현재 사용량"
+ ],
+ "src/services/hidden-page.js": [
+  "[문서] ${info}",
+  "[불러오기 실패] ${code} ${desc} ${String(u).replace(/[?#].*$/, '').slice(0, 80)}",
+  "[콘솔] ${String(e.message || '').replace(/https?:\\/\\/[^\\s'\"]+/g, (u) }",
+  "로그인 필요 (${why})"
+ ],
+ "src/services/higgsfield-parse.js": [
+  "(?:모델\\s*(\\d+)\\s*개|(\\d+)\\s*models?)${SEP}(?:현재 무제한|Currently unlimited)",
+  "([\\d,]+)${SEP}(?:총 무료 생성 수|Total free generations)",
+  "\\+?\\s*([A-Z]{0,3}\\$\\s?[\\d.,]+)${SEP}(?:총 절약 금액|Total saved)",
+  "오전",
+  "오후"
+ ],
+ "src/services/higgsfield.js": [
+  "(async () => {\n  const W = window, sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n  const main = document.querySelector('main') || document.body;\n  const pbtn = () => [...main.querySelectorAll('button[aria-haspopup=\"dialog\"]')].find((b) => { const t = (b.innerText || '').trim(); return t && t.length < 16; });\n  const want = W.__aihubPeriodIdx;\n  if (Number.isInteger(want) && W.__aihubPeriodDone !== want) {\n    if (!W.__aihubPeriodBusy && pbtn()) {\n      W.__aihubPeriodBusy = true;\n      (async () => {\n        try {\n          const b = pbtn();\n          const press = (el) => { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) el.dispatchEvent(\n            new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, { bubbles: true, cancelable: true, view: window, button: 0, pointerType: 'mouse' })); };\n          press(b); await sleep(700);\n          const pop = [...document.querySelectorAll('[role=dialog],[role=listbox],[role=menu]')].pop();\n          const opts = pop ? [...pop.querySelectorAll('button')].filter((e) => (e.innerText || '').trim()) : [];\n          const o = opts[want];\n          if (o && (o.innerText || '').trim() !== (b.innerText || '').trim()) { press(o); await sleep(1800); }\n          else {\n            for (const t of [document, document.activeElement || document.body]) t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));\n            await sleep(300);\n          }\n        } catch (e) { /* 못 골라도 지금 기간으로 읽음 */ }\n        W.__aihubPeriodDone = want; W.__aihubPeriodBusy = false;\n      })();\n    }\n    return JSON.stringify({ wait: true, text: '', rows: [], ths: [] });\n  }\n  const rows = [...main.querySelectorAll('tbody tr')].slice(0, 60).map((tr) => [...tr.querySelectorAll('td')].map((td) => td.innerText.trim()));\n  const pb = pbtn();\n  return JSON.stringify({ text: (main.innerText || '').slice(0, 2000), rows, ths: [...main.querySelectorAll('th')].map((t) => t.innerText.trim()), period: pb ? (pb.innerText || '').trim() : '' });\n})()",
+  "[Higgsfield 생성물] 상세:"
+ ],
+ "src/services/openclaw-parse.js": [
+  "30일",
+  "7일",
+  "오늘"
+ ],
+ "src/services/openclaw.js": [
+  "${m}:오류(${String(e.message || e).slice(0, 40)})",
+  "(() => {\n  const main = document.querySelector('main') || document.body;\n  const a = [...main.querySelectorAll('a.session-link')];\n  const REL = /^(방금|지금|어제|just now|now|yesterday|\\d+\\s*[a-z가-힣]+\\.?\\s*(전|ago))$/i;\n  const when = (x) => { const tr = x.closest('tr'); if (!tr) return '';\n    const tm = tr.querySelector('time[datetime]'); if (tm) return tm.getAttribute('datetime') || '';\n    return [...tr.querySelectorAll('td')].map((td) => (td.innerText || '').trim()).find((s) => REL.test(s)) || ''; };\n  const list = (a.length ? a : [...main.querySelectorAll('a[href*=\"/chat/\"]')]).slice(0, 100)\n    .map((x) => ({ h: x.getAttribute('href') || '', t: (x.innerText || '').split('\\n')[0].trim().slice(0, 80), w: when(x) }))\n    .filter((x) => x.h.startsWith('/chat/') && x.t);\n  return JSON.stringify({ list, connected: !!document.querySelector('.gateway-status--connected') });\n})()",
+  "(() => {\n  const q = (s) => [...document.querySelectorAll(s)];\n  const t = (e) => (e ? e.textContent.trim() : '');\n  const body = document.body ? document.body.innerText : '';\n  const win = q('.cost-window__label').map((l) => { const p = l.parentElement;\n    return { label: t(l), value: t(p.querySelector('.cost-window__value')), meta: t(p.querySelector('.cost-window__meta')) }; });\n  const badges = q('.usage-metric-badge').map((b) => b.innerText.replace(/\\s*\\n\\s*/g, '|'));\n  const sel = document.querySelector('.sessions-card select');\n  // 세션 정렬은 '비용'(화면 기본값)으로 — 12-15 15:29: '최근'으로 바꿔 읽었더니 이름 없는(지워진) 세션 키만 위로 옴.\n  //   이 저장소는 예전에 '최근'으로 바꿔 둔 적이 있어 화면이 그 값을 기억할 수 있음 → 비용이 아니면 딱 한 번만 되돌림\n  //   (0.5초마다 바꾸면 화면이 그때마다 다시 불러와 값이 '—'로 남음 — 12-15 13:2x)\n  let sorted = !sel || sel.value === 'cost' || !!window.__aihubSortTried;\n  if (sel && !sorted && [...sel.options].some((o) => o.value === 'cost')) {\n    window.__aihubSortTried = true;\n    sel.value = 'cost'; sel.dispatchEvent(new Event('change', { bubbles: true }));\n  }\n  // key: 줄의 풍선말(title)이 세션 키 전체 — 이름 찾기·방 열기 주소에 씀(12-15 15:11)\n  const rows = q('.session-bar-row').slice(0, 30).map((r) => ({ key: r.getAttribute('title') || '',\n    title: t(r.querySelector('.session-bar-title')), meta: t(r.querySelector('.session-bar-meta')), value: t(r.querySelector('.session-bar-value')) }));\n  const paired = !!document.querySelector('a[href$=\"/usage\"], a[href$=\"/sessions\"]');\n  const pairing = !paired && /페어링|pair this browser|pairing|기기 승인|device approval/i.test(body);\n  const costs = win.filter((w) => /[0-9]/.test(w.value)).length;   // 비용 칸에 숫자가 셋 다 들어와야 '연결됨'(메뉴 링크는 연결 전에도 보임)\n  // 연결은 됐는데 비용이 '—'로 남는 경우(12-15 12:04 — 기록: 게이트웨이 '연결됨' · 사용량 화면 · 값 '—' 30초)\n  //   → 이 브라우저가 비용을 읽을 권한이 없는 것으로 봄(제한된 접근). 화면의 알림 글을 몇 줄 모아 기록에 남김\n  const connected = !!document.querySelector('.gateway-status--connected');\n  const usagePage = !!document.querySelector('.usage-page');\n  // 화면에 실제로 보이는 알림 글만(index.html에 늘 들어 있는 'didn’t start' 예비 화면은 숨겨져 있음 — 12-15 13:2x 그걸 잘못 읽었음)\n  const shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';\n  const note = q('.usage-summary-strip__status, .usage-partial-notice:not(.usage-partial-notice--off), [role=alert], .callout, #openclaw-mount-fallback-title')\n    .filter(shown).map((e) => e.innerText.trim()).filter(Boolean).join(' | ').slice(0, 300);\n  // 사용량 화면 본문(앞 900자) — 값이 '—'로 남을 때 화면이 무엇을 말하는지 기록에 남기려고(권한 안내 글 등)\n  const upage = (document.querySelector('.usage-page') || {}).innerText || '';\n  return JSON.stringify({ path: location.pathname, paired, pairing, connected, usagePage, note, costs, win, badges, rows, sorted,\n    len: body.length, head: body.slice(0, 600), upage: upage.slice(0, 900) });\n})()",
+  "(이메일)",
+  "30일",
+  "7일",
+  "OpenClaw 연결 필요 — 칸의 '연결하기'에서 이 컴퓨터를 한 번 페어링하세요",
+  "[OpenClaw] usage-cost 글(켤 때 한 번, 앞부분):",
+  "[OpenClaw] 사용량 화면 글(켤 때 한 번, 앞부분):",
+  "[OpenClaw] 웹 화면에 비용이 안 보임(연결 전?):",
+  "[OpenClaw] 읽는 창 종류: ${m}(앞서 시도: ${tried.join(' ')})",
+  "[OpenClaw] 창 종류마다 시도: ${tried.join(' ')}",
+  "[명령] ${cli.bin}",
+  "[이 컴퓨터] ${LOCAL_GATEWAY} 듣는 중",
+  "[주소] ${String(url || '').replace(/[?#].*$/, '')}\n${(diag || []).join('\\n')}\n${head}",
+  "[주소] ${String(url || '').replace(/[?#].*$/, '')}\n${parsed.note || ''}\n${head}",
+  "명령 결과에서 비용을 못 찾음",
+  "명령 실행 오류: ${String(e.message || e).slice(0, 160)}",
+  "오늘",
+  "이 컴퓨터에 OpenClaw 명령이 없어요",
+  "이 컴퓨터에는 게이트웨이 인증 정보가 없어요(본체가 아님)"
+ ],
+ "src/services/table.js": [
+  "5시간",
+  "Gemini · 5시간",
+  "Gemini · 주간",
+  "월간 크레딧",
+  "주간",
+  "주간 한도",
+  "현재 (5시간)"
+ ],
+ "src/site-perms.js": [
+  "[권한] ${site} ${d.need.join('+')} ${ok ? '허용' : '거부'}",
+  "[권한] 묻기 실패 ${e && e.message}",
+  "[권한] 물음 ${site} · ${d.need.join('+')} · \"${askText(d.need)}\" → ${ok ? '허용' : '거부'}",
+  "[권한] 사이트 권한 초기화(${n}곳)",
+  "[권한] 확인 창: ${site} ${d.need.join('+')}",
+  "거부",
+  "허용"
+ ],
+ "src/store.js": [
+  "[저장] ${name} 쓰기 실패: ${e.code || e.message}",
+  "맥스"
+ ],
+ "src/ua-firefox-preload.js": [
+  "(() => {\n  if (!/(^|\\.)(google\\.com|google\\.co\\.kr)$/i.test(location.hostname)) return;\n  const ua = /Mac/i.test(navigator.platform)\n    ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0'\n    : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0';   // src/services/browser-ua.js UA_FIREFOX와 같아야 함\n  const def = (k, v) => { try { Object.defineProperty(Navigator.prototype, k, { get: () => v, configurable: true }); } catch (e) {} };\n  def('userAgent', ua); def('appVersion', ua.slice(8)); def('userAgentData', undefined); def('vendor', '');\n  try { delete window.chrome; } catch (e) {}\n})()"
+ ],
+ "src/updater.js": [
+  "[업데이트] 바꿔 끼우기 시작(${kind === 'asar' ? '알맹이만' : '앱 전체'}) — 앱을 껐다 다시 켬",
+  "[업데이트] 새 판 있음: ${info.version} · ${new Date(info.builtAt).toISOString()} · ${plan ? (plan.kind === 'asar' ? '알맹이만' : '앱 전체') : '이 컴퓨터용 설치}",
+  "[업데이트] 실패: ${String(e.message || e).slice(0, 200)}",
+  "[업데이트] 지난번: 되돌리기 실패",
+  "[업데이트] 지난번: 새 판이 켜지지 않아 되돌림",
+  "[업데이트] 지난번: 실패(${res?.why || '스크립트가 끝나지 않음'})",
+  "[업데이트] 확인 실패: ${String(e.message || e).slice(0, 160)}",
+  "버전 정보 형식이 올바르지 않음",
+  "버전 정보를 읽지 못함 (${res.status})",
+  "스크립트가 끝나지 않음",
+  "알맹이만",
+  "앱 전체",
+  "이 컴퓨터용 설치 파일 없음"
+ ],
+ "src/widget-higgs-window.js": [
+  "Higgsfield 창",
+  "[Higgsfield 창] 옮김",
+  "[Higgsfield 창] 화면 불러오기 실패",
+  "[힉스 창 화면]"
+ ],
+ "src/widget/ipc.js": [
+  "[위젯] 크기 바꿈"
+ ],
+ "src/widget/motion.js": [
+  "[위젯] ${name} ${total}ms",
+  "[위젯] 화면 찍기 실패",
+  "[위젯] 화면 찍기가 0.8초를 넘어 건너뜀"
+ ],
+ "src/widget/switch.js": [
+  "[위젯] GPU",
+  "[위젯] 돌아가기 실패",
+  "[위젯] 바꾸기 실패",
+  "[위젯] 앞 전환이 5초 넘게 끝나지 않아 풀고 다시 함",
+  "[위젯] 화면 배율",
+  "움직임",
+  "위젯 창이 없어짐",
+  "위젯으로",
+  "위젯준비",
+  "위젯찍기",
+  "유령그림",
+  "허브로",
+  "허브찍기"
+ ],
+ "src/widget/windows.js": [
+  "[위젯] 화면 불러오기 실패",
+  "위젯",
+  "위젯 화면",
+  "유령",
+  "유령 화면"
+ ]
+}

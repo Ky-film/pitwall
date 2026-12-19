@@ -1,0 +1,373 @@
+/*
+ * css/08-settings.css — 설정 판(#settings-wrap — 허브 칸 위쪽, 높이를 부드럽게 펼침): 판 틀 · 왼쪽 갈래(탭) · 묶음과 줄 · 고르기 단추 ·
+ *   고르기 칸 · 입력 · 밀기 단추 · 막대 · 갈래마다의 내용(계정 · 폰·웹 · 위젯 화면 · 서비스 · AI 연결 · 계정별 값 · 환경 점검 …).
+ *   싣는 곳: renderer/index.html — 여덟째(07-side-list 다음). 마크업은 index.html #settings-wrap, 동작은 settings*.js.
+ *   조심
+ *   - 밀기 단추(input.switch)는 themes.css의 일반 체크칸 꾸밈보다 이기게 :root:root로 무게를 올려 둠.
+ *   - '넘침 막기' 묶음(.set-row 줄바꿈 · .set-k · .seg …)은 앞의 같은 선택자 규칙을 덮는다. 위젯 화면 차례(.scr-row)는 그 앞뒤에
+ *     나뉘어 있다 — 앞쪽의 gap은 넘침 막기의 row-gap에, 뒤쪽의 flex-wrap은 넘침 막기의 줄바꿈을 덮어야 해서(차례를 바꾸면 결과가 달라짐).
+ *   - 줄이 넘치지 않는지는 test/ui-check.sh(test/ui-overflow.js)가 갈래마다 본다.
+ */
+
+/* ── 판 틀 ── */
+#settings-wrap {
+  display: grid; grid-template-rows: 0fr; flex: 0 0 auto;
+  /* 칸 판 폭을 따르되 640px 밑으로는 안 좁힘 — 계정이 하나뿐이면 판 폭이 칸 하나(약 260px)라 설정이 세로로 깨졌음(12-13 08:57 노트북 첫 설치) */
+  width: 100%; max-width: max(var(--board-max), 640px); margin: 0 auto;
+  transition: grid-template-rows .26s var(--ease), opacity .2s ease;
+  opacity: 0;
+}
+#settings-wrap.open { grid-template-rows: 1fr; opacity: 1; }
+.settings-inner { min-height: 0; overflow: hidden; }
+#settings {
+  margin: 0 0 10px; padding: 10px 12px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.settings-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px 2px; }
+.settings-title { font-size: 13px; font-weight: 650; }
+
+/* ── 묶음과 줄 ── */
+.set-group {
+  margin: 0; padding: 8px 10px 10px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.set-group h3 { margin: 0 0 2px; font-size: 11px; font-weight: 650; color: var(--text-3); letter-spacing: .04em; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; min-width: 0; }
+.set-row.stack { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+.set-k {
+  font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  flex: 0 0 auto; max-width: 62%;
+}
+/* 값 칸(투명도 숫자 등) */
+.set-v {
+  flex: 0 0 auto; width: 34px; text-align: right; white-space: nowrap;
+  font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-3);
+}
+/* 설정 안내 한 줄(세션 이름은 이 허브에서만 …) */
+.set-note { display: block; margin: -2px 0 2px; font-size: 11px; line-height: 1.5; color: var(--text-3); }
+.set-msg {
+  font-size: 11px; color: var(--text-3); opacity: 0; transition: opacity .2s; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.set-msg.show { opacity: 1; }
+.set-msg.bad { color: var(--high); }
+
+/* ── 고르기 단추 묶음 ── */
+.seg {
+  display: inline-flex; flex: 0 0 auto; padding: 2px; gap: 2px; border-radius: var(--radius-sm);
+  background: var(--track); border: 1px solid var(--line);
+}
+.seg button {
+  height: 22px; padding: 0 9px; border: 0; border-radius: calc(var(--radius-sm) - 2px); background: transparent;
+  color: var(--text-2); font-size: 11.5px; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.seg button:hover { color: var(--text); }
+.seg button.on {
+  background: var(--surface-2); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 0 0 1px var(--line-strong); font-weight: 600;
+}
+
+/* ── 고르기 칸 · 입력 ── */
+.sel { position: relative; display: inline-flex; flex: 0 0 auto; }
+html:not([data-look="basic"]) .sel::after { display: none; }   /* 다른 꼴은 themes.css가 화살표를 그림 */
+.sel::after {
+  content: ''; position: absolute; right: 9px; top: 50%; width: 5px; height: 5px; margin-top: -4px;
+  border-right: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: rotate(45deg); pointer-events: none;
+}
+select, .text-in {
+  font: inherit; font-size: 12px; color: var(--text); height: 26px;
+  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  outline: none;
+}
+select { appearance: none; padding: 0 26px 0 9px; cursor: pointer; min-width: 86px; }
+select option { background: var(--surface-2); color: var(--text); }
+.text-in { padding: 0 9px; width: 0; flex: 1 1 auto; max-width: 220px; min-width: 90px; user-select: text; }
+select:focus-visible, .text-in:focus { border-color: var(--accent); outline: none; }
+
+/* ── 켜기 · 끄기(밀기 단추) — themes.css의 일반 체크칸 꾸밈보다 이기게 :root:root로 무게를 올림 ── */
+.switch-row { cursor: pointer; }
+:root:root input.switch[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: 0 0 auto; position: relative; margin: 0; vertical-align: middle;
+  width: 32px; height: 18px; border-radius: 9px; background: var(--track); border: 1px solid var(--line-strong); box-shadow: none;
+  cursor: pointer; transition: background-color .18s, border-color .18s;
+}
+:root:root input.switch[type="checkbox"]::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border: 0; border-radius: 50%;
+  background: var(--text-2); opacity: 1; transform: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  transition: transform .2s var(--ease), background-color .18s;
+}
+:root:root input.switch[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+:root:root input.switch[type="checkbox"]:checked::after { transform: translateX(14px); background: var(--accent-fg); }
+:root:root input.switch[type="checkbox"]:disabled { opacity: .45; }
+
+/* ── 막대 ── */
+.range-wrap { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 auto; max-width: 200px; }
+input[type="range"] { appearance: none; flex: 1; height: 18px; background: transparent; margin: 0; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; border-radius: 50%; margin-top: -5px; background: var(--accent); border: 2px solid var(--surface);
+}
+/* 유리 · 밝게에서 손잡이가 안 보이던 것 — 유리 테마의 손잡이는 흰 구슬(themes.css '유리: 관 같은 길 + 윗빛 구슬')이라 밝은 바탕에 묻혔음.
+   설정 판 안에서만 옅은 테두리 · 그림자를 줌(크기는 그대로) */
+html[data-look="glass"][data-mode="light"] #settings input[type="range"]::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .28), 0 1px 2px rgba(0, 0, 0, .25);
+}
+
+/* ── 갈래: 폰 · 웹 ── */
+#phone-box .phone-on { display: none; flex-direction: column; gap: 6px; }
+#phone-box.sync-on .phone-on { display: flex; }   /* 'on'은 탭 이름과 겹쳐 'sync-on'으로(12-15) */
+.code-row { justify-content: flex-start; }
+.web-code {
+  font-family: Consolas, 'Cascadia Mono', ui-monospace, monospace; font-size: 13px; font-weight: 600; letter-spacing: .06em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  padding: 3px 9px; border-radius: var(--radius-xs); background: var(--track); border: 1px solid var(--line); color: var(--text);
+  user-select: all; flex: 0 0 auto;
+}
+.web-code.pending { font-family: var(--font); font-weight: 400; letter-spacing: 0; color: var(--text-3); }
+.btn-row { justify-content: flex-start; gap: 6px; }
+
+/* ── 고급(접힘 — details.adv) ── */
+.adv summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.adv summary::-webkit-details-marker { display: none; }
+.adv summary h3 { margin: 0; }
+.adv summary::after {
+  content: ''; margin-left: auto; width: 5px; height: 5px; border-right: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3);
+  transform: rotate(-45deg); transition: transform .2s;
+}
+.adv[open] summary::after { transform: rotate(45deg); }
+.adv-hint { font-size: 11px; color: var(--text-3); }
+
+/* ── 갈래: 위젯 › 화면 차례 ①(줄: [켬] 이름 [기본] … [머무는 시간][위][아래]) — ②는 아래 넘침 막기 뒤 ── */
+.scr-list { display: flex; flex-direction: column; gap: 2px; }
+.scr-row { gap: 6px; }   /* 넘침 막기의 .set-row row-gap보다 앞에 있어야 함(위 머리 주석) */
+.scr-on { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; cursor: pointer; }
+.scr-on .set-k { max-width: none; flex: 0 1 auto; }
+.scr-row.off .scr-on .set-k { color: var(--text-3); }
+.scr-home {
+  flex: 0 0 auto; font-size: 11px; line-height: 14px; padding: 0 4px; border-radius: 4px; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.scr-ctl { display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto; }
+.scr-ctl select { min-width: 0; width: 64px; padding-right: 22px; }
+.scr-mv { width: 22px; height: 24px; }
+.scr-mv:disabled { opacity: .3; cursor: default; background: transparent; }
+
+/* ── 왼쪽 갈래(탭) + 오른쪽 묶음 ── */
+.set-body { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: start; }
+.set-nav { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-nav button {
+  height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left;
+  color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.set-nav button:hover { background: var(--hover); color: var(--text); }
+.set-nav button.on { background: var(--surface-2); color: var(--text); font-weight: 650; box-shadow: inset 0 0 0 1px var(--line); }
+.set-pane {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px; align-items: start;
+  min-width: 0; max-width: 820px;
+}
+.set-pane > [data-tab]:not(.on) { display: none; }
+@media (max-width: 560px) {
+  .set-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .set-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .set-nav button { flex: 0 0 auto; }
+}
+
+/* ── 넘침 막기(12-12 06:25) ── */
+/* 자리가 모자라면 오른쪽 고르기를 다음 줄로 내리고(줄 바꿈), 고르기 단추 묶음도 여러 줄로 접힘.
+   어떤 것도 칸 밖으로 나가지 않게 — test/ui-overflow.js가 미리보기로 검사. 위의 .set-row · .set-k · .seg 규칙을 덮음 */
+.set-row { flex-wrap: wrap; row-gap: 4px; }
+.set-k { flex: 0 1 auto; }
+.set-row > .seg, .set-row > .sel, .set-row > .range-wrap { max-width: 100%; min-width: 0; }
+.seg { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; }
+.sel select { max-width: 100%; }
+.set-row > .text-in { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+.set-row.btn-row { justify-content: flex-start; }
+
+/* ── 갈래: 계정 › 계정 목록 ── */
+.acct-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.acct-row {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px;
+  border-radius: 8px; background: var(--surface-2);
+}
+.acct-row .acct-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-row .acct-svc { grid-column: 2; grid-row: 2; font-size: 11px; color: var(--text-3); }
+.acct-row .dot { margin-top: 0; grid-row: 1 / span 2; }
+.acct-row .acct-btns { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; }
+
+/* ── 조건 · 안내 글(.set-note.need) ── */
+   글자를 키우고 강조색 띠(왼쪽 선 + 옅은 바탕) */
+.set-note.need {
+  position: relative; margin: 2px 0 8px; padding: 7px 10px 7px 12px; font-size: 12px; line-height: 1.55; color: var(--text-2);
+  border-radius: 6px; background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.sub-h { margin-top: 12px; }
+
+/* ── 갈래: 위젯 › 화면 차례 ②(이름 아래 그 화면에 무엇이 보이는지 한 줄 — 넘침 막기의 줄바꿈을 덮음) ── */
+.scr-nm { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-width: 0; }
+.scr-desc { flex: 1 0 100%; font-size: 11px; line-height: 15px; color: var(--text-3); white-space: normal; }
+.scr-row { height: auto; min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+.scr-row .scr-on { flex: 1 1 0; }   /* 설명이 길어도 오른쪽 조절 칸이 아랫줄로 밀리지 않게(설명이 그 안에서 줄바꿈) */
+.scr-row { flex-wrap: nowrap; }
+
+/* ── 갈래: 폰 · 웹 › '폰에 앱으로 저장' 표 ── */
+.install-how { margin: 2px 0 6px; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: 12px; line-height: 1.55; }
+.install-how dt { font-weight: 650; color: var(--text); }
+.install-how dd { margin: 0; color: var(--text-2); }
+/* ── 갈래: 서비스 › API 사용량 › 최근 사용량 구간 고르기(1~4개) ── */
+.recent-picks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; min-width: 0; max-width: 100%; }
+/* ── 갈래: 위젯 › 화면별 계정(계정 이름 + [사용량 목록][한도 · 세션] 스위치) ── */
+.wacc-list { display: flex; flex-direction: column; gap: 2px; }
+.wacc-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; align-items: center; min-height: 32px; padding: 0 2px; }
+.wacc-head { min-height: 24px; font-size: 11px; color: var(--text-3, var(--text-2)); }
+.wacc-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wacc-c { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+label.wacc-c { cursor: pointer; }
+
+/* ── 갈래: 서비스 › Higgsfield › 모델(이름 | 화질 | 길이 | 스위치) · 바로가기 개수 ── */
+.hm-row { display: flex; align-items: center; gap: 6px; }
+.hm-row .hm-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-row .hm-sel { flex: 0 0 auto; }
+.hm-row .hm-sel select { width: 72px; }
+#set-hmodels { max-height: 340px; overflow-y: auto; container: hm / inline-size; }
+/* 좁은 창: 이름 · 스위치를 첫 줄에, 화질 · 길이를 다음 줄에 — 한 줄에 두면 이름이 'S…'만 남아 어느 모델의 조건인지 알 수 없었음 */
+@container hm (max-width: 330px) {
+  .hm-row { flex-wrap: wrap; row-gap: 4px; padding: 2px 0 6px; }
+  .hm-row .hm-name { flex: 1 1 calc(100% - 70px); max-width: none; }
+  .hm-row input.switch { order: 1; }
+  .hm-row .hm-sel { order: 2; }
+  .hm-row .hm-name + .hm-sel { margin-left: 24px; }
+}
+.hm-kind {
+  margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--text);
+  position: sticky; top: 0; background: var(--surface, var(--bg)); padding: 3px 0; z-index: 1;
+}
+.hm-fam { margin: 6px 0 0; font-size: 11px; color: var(--text-3, var(--text-2)); }
+.hm-row .hm-no { flex: 0 0 18px; text-align: right; font-size: 11px; color: var(--text-3, var(--text-2)); font-variant-numeric: tabular-nums; }
+.hlinks-count {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-3); text-align: right;
+}
+
+/* ── 딸린 줄(.sub-row — 12-16 03:27) ── */
+/* 위 줄을 켰을 때만 뜻이 있는 줄(바탕 계속 숨기기 · 알림 소리 · 빈도)을 들여 써서 묶음을 보이게 */
+.set-row.sub-row { padding-left: 14px; position: relative; }
+.set-row.sub-row::before {
+  content: ''; position: absolute; left: 4px; top: 4px; bottom: 50%; width: 6px;
+  border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); border-bottom-left-radius: 3px;
+}
+/* 일반 › 현재 버전: 값 칸(.set-v)의 폭 34px은 '20%' 같은 짧은 값에 맞춘 것 — 버전 글자는 그보다 길어 옆 묶음 위로 삐져나왔음
+   → 제 폭대로 */
+#upd-own { width: auto; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 갈래: 서비스 — 위쪽 고르는 줄(.svc-bar, 판 전체 폭) + 고른 서비스의 묶음만(.svc-on) ── */
+/* (12-16 05:12~05:30 — 시안 S1 나 · S2 나. 동작 settings-svc.js SVC_ITEMS · renderSvc)
+   항목이 많아지면 고르는 줄은 다음 줄로 넘어감(.seg는 원래 줄바꿈) */
+.set-pane > .svc-bar { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.set-pane > .svc-bar > .seg[hidden] { display: none; }
+.set-pane > [data-svc]:not(.svc-on) { display: none; }
+/* 줄 안의 옅은 요약 글(라벨과 버튼 사이 — 일반 › 고급 › 사이트 권한의 '기억한 사이트 n곳'): 남는 폭을 차지하고 오른쪽 정렬, 길면 … */
+.set-sum {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11.5px; color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums;
+}
+/* 서비스 › OpenClaw의 계정 줄: 이름 · 주소(남는 폭, 길면 …) · 버튼들. 좁으면 버튼이 다음 줄로 */
+.svc-list { display: flex; flex-direction: column; gap: 6px; }
+.svc-row .svc-val {
+  flex: 1 1 180px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-3);
+}
+.svc-row .svc-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; min-width: 0; }
+/* 화면 탭: 줄이 많은 '칸' 묶음(.tall)은 두 줄 높이를 차지해, 옆 단에 '테마'와 '창'이 위아래로 놓이게(안 그러면 '테마' 아래가 비었음).
+   두 단이 되는 폭에서만 — 한 단일 때 걸면 빈 줄 하나만큼 틈이 생김 */
+@media (min-width: 840px) { .set-pane > .set-group.tall { grid-row: span 2; } }
+
+/* ── 갈래: AI 연결(MCP) — 꺼져 있으면 아래 줄들을 숨김(폰 · 웹의 .phone-on과 같은 방식) ── */
+#mcp-box .mcp-on { display: none; flex-direction: column; gap: 6px; }
+#mcp-box.mcp-live .mcp-on { display: flex; }
+.mcp-steps { margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+.mcp-steps:empty { display: none; }
+.mcp-steps li { overflow-wrap: anywhere; }
+.mcp-where { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+
+/* ── 계정별 값(12-16 09:40) ── */
+/* 칸에서 눌러 바꾸는 값을 설정에서도: 세션 › 계정별 표시 기간 · 서비스 › API 사용량 › 계정별 최근 사용량 ·
+   서비스 › Higgsfield › 사용량 표시(settings-svc.js ACCT_SCOPES).
+   .scope-tag = 그 값이 무엇을 따르는지('전체 기본' · '기본값' — 옅게 / '이 계정만' — 강조색). 이름 바로 옆에 둠(.scope-k = [이름][표시]).
+   .scope-ctl = 줄 오른쪽의 조절 칸 묶음(구간 여러 줄 + 줄 더하기 — 좁으면 줄바꿈) */
+.scope-k { display: inline-flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.scope-k > .set-k { max-width: none; }
+.scope-ctl {
+  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px;
+  flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto;
+}
+.scope-ctl > .sel, .scope-ctl > .recent-picks { min-width: 0; max-width: 100%; }
+.scope-tag {
+  flex: 0 0 auto; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: 11px; line-height: 17px; color: var(--text-3); white-space: nowrap;
+}
+.scope-tag.own {
+  color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600;
+}
+/* 묶음: 계정 고르는 줄(아래에 선) → 값 줄 → 기본으로 되돌리기 */
+.acct-scope { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.acct-scope[hidden] { display: none; }
+.acct-scope > .sub-h { margin-top: 6px; }
+.acct-scope-box {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 55%, transparent); min-width: 0;
+}
+.acct-scope-box > .set-row:first-child { padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+/* Higgsfield '전체 기본' 묶음(12-16 10:55)은 계정 고르는 줄이 없어 첫 줄 아래 선을 두지 않음 */
+.acct-scope-box.all > .set-row:first-child { padding-bottom: 0; border-bottom: 0; }
+/* 구간 한 줄 = [구간 ▾][빼기], 묶음 끝에 [줄 더하기] */
+.span-chip { display: inline-flex; align-items: center; gap: 1px; min-width: 0; }
+.span-chip .span-x { width: 20px; height: 22px; color: var(--text-3); }
+/* 더할 수 없을 때(4줄) · 되돌릴 것이 없을 때 — 버튼을 옅게 */
+.acct-scope-box .btn:disabled { opacity: .4; cursor: default; }
+/* 아주 좁을 때(옆 칸을 연 허브 — 묶음 안쪽 90px쯤)에도 버튼이 묶음 밖으로 나가지 않게: 글을 두 줄로 */
+.acct-scope-box .btn { max-width: 100%; height: auto; min-height: 26px; white-space: normal; text-align: center; }
+
+/* ── 갈래: 일반 › 고급 › 환경 점검(12-16 09:36) ── */
+/* 결과 표(settings-tools.js renderEnvCheck): 묶음 머리 줄 아래 [상태][항목][어디서 찾았는지 · 왜 안 되는지].
+   결과가 보이면 '고급' 묶음이 설정 판 한 줄을 다 씀(표가 좁은 단에 끼지 않게).
+   상태 색은 정상(초록) · 실패(빨강)만 — 흑백에서도 '정상 · 없음 · 실패' 글로 구분됨.
+   표가 좁으면(400px 밑 — 옆 칸을 연 허브) [상태][항목] 아래 줄에 자리 · 까닭을 표 폭 가득 */
+.set-pane > #log-box:has(#env-result:not([hidden])) { grid-column: 1 / -1; }
+.env-result { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.env-result[hidden] { display: none; }
+.env-table {
+  container-type: inline-size; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 11.5px; line-height: 1.5; min-width: 0;
+}
+.env-group { margin-top: 7px; font-size: 11px; font-weight: 650; color: var(--text-3); letter-spacing: .04em; }
+.env-group:first-child { margin-top: 0; }
+.env-row { display: grid; grid-template-columns: 30px 132px minmax(0, 1fr); column-gap: 10px; align-items: baseline; min-width: 0; }
+.env-st { font-weight: 650; color: var(--text-3); white-space: nowrap; }
+.env-row.ok .env-st { color: var(--low); }
+.env-row.fail .env-st { color: var(--high); }
+.env-name { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.env-what { min-width: 0; color: var(--text); overflow-wrap: anywhere; user-select: text; }
+.env-why { color: var(--text-3); }
+.env-row.fail .env-why { color: var(--text-2); }
+.env-where + .env-why::before { content: ' · '; }
+@container (max-width: 400px) {
+  .env-row { grid-template-columns: 30px minmax(0, 1fr); }
+  .env-name { white-space: normal; overflow-wrap: anywhere; }
+  .env-what { grid-column: 1 / -1; }
+}
+/* '고급' 머리 줄: 옆 글에 '환경 점검'이 더해져 길어짐 — 좁은 폭(옆 칸을 연 허브 320px)에서 '고급'이 한 글자씩 꺾이지 않게
+   제목은 줄이지 않고 옆 글이 줄바꿈(위 '고급' 규칙을 덮음) */
+.adv summary h3 { flex: 0 0 auto; white-space: nowrap; }
+.adv summary .adv-hint { min-width: 0; }
+
+/* ── 갈래: 보기 › 색 규칙 안내 ── */
+.lv-legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.lv-legend .lg0 { background: var(--lv0); } .lv-legend .lg1 { background: var(--lv1); } .lv-legend .lg2 { background: var(--lv2); }
+.lv-legend .lg3 { background: var(--lv3); } .lv-legend .lg4 { background: var(--lv4); }
+.lv-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+/* 일반 탭 맨 위 로고(12-19) · 판 번호 줄 서명("by KY_Film")
+   로고 글자색은 currentColor(테마 글자색), 꺼진 불빛 색은 --logo-off(css/12-logo.css 움직임이 씀) */
+.set-logo { grid-column: 1 / -1; height: 92px; display: flex; justify-content: center; padding: 6px 0 12px; color: var(--text); }
+.set-sign { margin-left: auto; font-size: 11px; color: var(--text-3); white-space: nowrap; letter-spacing: .02em; }

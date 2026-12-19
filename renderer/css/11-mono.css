@@ -1,0 +1,24 @@
+/*
+ * css/11-mono.css — 흑백(설정 › 보기 › 흑백 — html[data-mono="1"], 12-16 01:01).
+ *   ① 사용률 단계 · 강조색을 밝기 단계로 바꿈(어둡게: 많이 쓸수록 밝게 / 밝게: 많이 쓸수록 어둡게)
+ *   ② 남은 색(서비스 꼬리표 · 경고 띠 · 요금제 꼬리표)은 회색조로 걸러 냄 — 생성물 썸네일(img.hg-thumb)만 걸러 내지 않음
+ *   싣는 곳: renderer/index.html — 열한째(맨 끝, 그 뒤 themes.css). 켜는 곳은 settings.js(root.dataset.mono).
+ *   조심: 색 변수는 [data-look]까지 붙여 무게를 올려 두었다 — themes.css(뒤에 실음)의 꼴별 :root 값보다 이기게.
+ *   위젯 창의 흑백은 widget.css(면 전체를 회색조로).
+ */
+html[data-mono="1"][data-mode="dark"][data-look] {
+  --lv0: #6e6e6e; --lv1: #8c8c8c; --lv2: #adadad; --lv3: #d0d0d0; --lv4: #ffffff;
+  --low: #7a7a7a; --mid: #bdbdbd; --high: #ffffff;
+  --accent: #e9e9e9; --accent-fg: #111111; --accent-soft: rgba(255, 255, 255, 0.13);
+}
+/* --low #707070: 밝게에서 '작업 중' 글 대비가 4.5:1이 되는 값(전에는 2.6:1) */
+html[data-mono="1"][data-mode="light"][data-look] {
+  --lv0: #a6a6a6; --lv1: #868686; --lv2: #666666; --lv3: #444444; --lv4: #111111;
+  --low: #707070; --mid: #5c5c5c; --high: #111111;
+  --accent: #1c1c1c; --accent-fg: #ffffff; --accent-soft: rgba(0, 0, 0, 0.09);
+}
+html[data-mono="1"] :is(#bar, .pane-head, .hub-rail, #menu, #settings-wrap, #onboard, #side-list .sl-head,
+  #side-list .sl-body .block:not(.hg), .modal) { filter: grayscale(1); }
+html[data-mono="1"] #board .col > :not(.block.hg):not(.col-wide) { filter: grayscale(1); }
+html[data-mono="1"] #board .col-wide > .col-side > :not(.block.hg) { filter: grayscale(1); }
+html[data-mono="1"] .block.hg > :not(.hg-list), html[data-mono="1"] .block.hg .hg-row > :not(img) { filter: grayscale(1); }

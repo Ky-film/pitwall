@@ -1,0 +1,130 @@
+/*
+ * css/01-base.css — 허브 화면의 바탕: 글꼴 · 색 변수 기본값 · 크기 변수 · 요소 기본 · 공통 부품(도는 원 · 단추 .btn).
+ *   싣는 곳: renderer/index.html — 허브 화면 CSS 열한 파일 가운데 첫째. 그 뒤 02-bar … 11-mono, 맨 끝 themes.css.
+ *   색 · 모서리 · 그림자 · 글꼴은 모두 약속서(CONTRACT 2절)의 CSS 변수로만 쓴다. 값은 themes.css가 채운다.
+ *   조심
+ *   - :where(:root) 기본값은 0.5.9의 어두운 색 그대로('기본 · 어둡게') — themes.css가 없거나 비어도 화면이 깨지지 않게.
+ *     :where()라 우선순위가 0 → themes.css(맨 끝에 실음)의 어떤 선택자든 이 기본값을 이긴다.
+ *   - CSS는 싣는 차례가 곧 우선순위다. 열한 파일은 옛 styles.css 한 파일을 자리별로 나눈 것 — 파일 차례를 바꾸거나
+ *     규칙을 다른 파일로 옮길 때는 같은 화면 시험(test/same-screen.sh)으로 본다.
+ *   - 끄는 칸(.col.lifting) · 자리 표시(.slot)의 색 · 선 · 그림자는 themes.css가, 이 파일들은 크기 · 움직임만.
+ */
+
+/* ── 글꼴 ── */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+}
+
+/* ── 색 변수 기본값(테마가 덮음) ── */
+:where(:root) {
+  --font: 'Pretendard', 'Segoe UI Variable', 'Malgun Gothic', system-ui, sans-serif;
+  --bg: #121212;
+  --bar-bg: #121212;
+  --bar-solid: #121212;
+  --surface: #1a1a1a;
+  --surface-2: #222222;
+  --line: #262626;
+  --line-strong: #333333;
+  --shadow: none;
+  --shadow-lift: 0 18px 40px rgba(0, 0, 0, .5), 0 3px 10px rgba(0, 0, 0, .35);
+  --track: #2a2a2a;
+  --hover: #242424;
+  --press: #2e2e2e;
+  --text: #ededed;
+  --text-2: #b9b9b9;
+  --text-3: #8f8f8f;
+  --accent: #8ab4ff;
+  --accent-fg: #0b1730;
+  --accent-soft: #1f2c3d;
+  --low: #5dcaa5;
+  --mid: #efa94a;
+  --high: #f06a5f;
+  --warn-bg: #2e2617;
+  --warn-fg: #f3d19c;
+  --err-bg: #301b19;
+  --err-fg: #f4b1aa;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 5px;
+  --chip-ultra-bg: #2b2540; --chip-ultra-fg: #b9adf5;
+  --chip-max-bg: #1f2c3d;   --chip-max-fg: #8ab4ff;
+  --chip-pro-bg: #1f3329;   --chip-pro-fg: #7fd6b0;
+  --chip-team-bg: #3a2c1c;  --chip-team-fg: #f0bd7a;
+  --kind-chat-bg: #2b2540;  --kind-chat-fg: #b9adf5;
+  --kind-pc-bg: #1f2c3d;    --kind-pc-fg: #8ab4ff;
+  --kind-code-bg: #1f3329;  --kind-code-fg: #7fd6b0;
+  --slot: #8ab4ff;
+  --blur: 0px;
+  --glass-a: .7;
+}
+
+/* ── 화면 안에서만 쓰는 크기 ── */
+:root {
+  --bar-h: 36px;
+  --pane-head-h: 32px;
+  --gap: 10px;          /* layout.js GRID.GAP 와 같게 */
+  --row-h: 20px;        /* 세션 한 줄 — cards.js SESS_ROW_H 와 같게 */
+  --ease: cubic-bezier(.22, .8, .24, 1);
+}
+/* 사용률 색 단계 다섯(막대 · 게이지 · 옆 목록 값): 테마의 --low · --mid · --high 사이를 고르게 섞음 — 테마가 --lv0~4를 따로 주면 그것 */
+:root {
+  --lv0: var(--low);
+  --lv1: color-mix(in oklab, var(--low) 55%, var(--mid));
+  --lv2: color-mix(in oklab, var(--low) 20%, var(--mid));
+  --lv3: var(--mid);
+  --lv4: var(--high);
+}
+
+/* ── 요소 기본 ── */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+  word-break: keep-all; overflow-wrap: anywhere;   /* 한국어는 낱말 단위로 줄바꿈 */
+  display: flex; flex-direction: column;
+}
+button { font: inherit; color: inherit; }
+button:disabled { opacity: .45; cursor: default !important; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--radius-xs); }
+[hidden] { display: none !important; }
+.muted { color: var(--text-3); }
+.color-probe { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }   /* settings.js가 테마 색을 읽는 빈 칸 */
+
+/* ── 도는 원('작업 중' — util.js spinner()가 만듦) ── */
+.spin {
+  display: inline-block; flex: 0 0 auto;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--low) 28%, transparent);
+  border-top-color: var(--low);
+  /* util.js SPIN_MS 와 같게. steps(12): 1초에 60번 대신 13번만 다시 그림 — 작업 중인 동안 늘 도는 원이 가장 큰 CPU 몫이었음(12-12 검수) */
+  animation: spin 900ms steps(12) infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* ── 단추(.btn — 칸 · 설정 · 작은 창이 같이 씀) ── */
+.btn {
+  -webkit-app-region: no-drag;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 28px; padding: 0 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong); background: var(--btn-bg, var(--surface-2)); color: var(--text);
+  font-size: 12px; font-weight: 550; cursor: pointer; white-space: nowrap;
+  transition: background-color .12s, border-color .12s, filter .12s;
+}
+.btn:hover { background: var(--btn-hover, var(--hover)); }
+.btn:active { background: var(--press); }
+.btn.small { height: 26px; padding: 0 10px; font-size: 11.5px; }
+.btn.tiny { height: 18px; padding: 0 6px; font-size: 11px; border-radius: var(--radius-xs); }
+.btn.big { height: 36px; padding: 0 18px; font-size: 13px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { background: var(--hover); color: var(--text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn .plus { font-size: 16px; font-weight: 400; line-height: 1; margin-top: -1px; }

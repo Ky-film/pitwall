@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- 권한 시험 쪽(12-16) — 앱 묶음에는 들어가지 않음(test 폴더). 시험 차례(CU_SHOT + CU_WIDGET의 permpage:)로만 열림. src/main/test-hooks.js(openPermPage)가 이 컴퓨터 주소(127.0.0.1)로 내어 줌.
+     함수마다 '허용됨' 또는 '안 됨: 까닭'을 돌려줌 — main의 pjs: 차례가 불러 결과를 찍음 -->
+<meta charset="utf-8"><title>권한 시험</title>
+<body>권한 시험
+<script>
+  const done = (p) => p.then((s) => { if (s && s.getTracks) s.getTracks().forEach((t) => t.stop()); return '허용됨'; }, (e) => '안 됨: ' + e.name);
+  window.tryMic = () => done(navigator.mediaDevices.getUserMedia({ audio: true }));
+  window.tryCam = () => done(navigator.mediaDevices.getUserMedia({ video: true }));
+  window.tryBoth = () => done(navigator.mediaDevices.getUserMedia({ audio: true, video: true }));
+  window.tryScreen = () => done(navigator.mediaDevices.getDisplayMedia({ video: true }));
+  // 위치: 허용돼도 시험 환경에서는 자리를 못 얻음(code 2 · 3) — 거부(code 1)와 가림
+  window.tryGeo = () => new Promise((r) => navigator.geolocation.getCurrentPosition(() => r('허용됨'), (e) => r(e.code === 1 ? '안 됨: 거부' : '허용됨(자리는 못 얻음 ' + e.code + ')'), { timeout: 3000 }));
+  window.tryNotify = () => Notification.requestPermission().then((v) => (v === 'granted' ? '허용됨' : '안 됨: ' + v));
+  window.tryClip = () => navigator.clipboard.writeText('권한 시험').then(() => '허용됨', (e) => '안 됨: ' + e.name);
+  window.tryUsb = () => (navigator.usb ? navigator.usb.requestDevice({ filters: [] }).then(() => '허용됨', (e) => '안 됨: ' + e.name) : Promise.resolve('안 됨: 기능 없음'));
+  window.tryMidi = () => navigator.requestMIDIAccess({ sysex: true }).then(() => '허용됨', (e) => '안 됨: ' + e.name);
+  window.q = (name) => navigator.permissions.query({ name }).then((s) => s.state, (e) => '오류 ' + e.name);
+</script>

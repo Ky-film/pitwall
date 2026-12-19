@@ -1,0 +1,30 @@
+/*
+ * ghost.css — 유령 창(허브↔위젯 모션 중 찍은 그림).
+ *   그림은 창을 꽉 채우고(위쪽 기준으로 잘라 비율 유지) 모서리를 둥글게.
+ *   모션 시간 동안 모서리는 목표 둥글기로, 투명도는 끝으로 갈수록 살짝(--to-o) — ghost.js가 값을 넣는다.
+ *   싣는 곳: renderer/ghost.html 하나(이 파일만 — 테마 변수를 쓰지 않음). 창은 src/widget/windows.js가 띄움.
+ */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+#g {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 0;
+  border-radius: var(--r0, 8px);
+  opacity: 1;
+  -webkit-user-drag: none; user-select: none;
+}
+#g:not([src]) { visibility: hidden; }
+#g.play {
+  border-radius: var(--r1, 12px);
+  opacity: var(--to-o, .85);
+  transition: border-radius var(--ms, 320ms) cubic-bezier(.65, 0, .35, 1), opacity var(--ms, 320ms) cubic-bezier(.65, 0, .35, 1);
+}
+
+/* 자리를 받은 모드(12-12): 큰 창 안에 그림을 절대 자리로 놓고 transform으로만 움직임 */
+#g.placed {
+  position: absolute; left: 0; top: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  object-fit: fill;
+}
+/* 끝: 흐려지며 사라짐(opacity 하나만 — 부모 겹이라 위 애니메이션 값과 겹쳐도 됨) */
+body:has(#g.out) { opacity: 0; transition: opacity var(--out-ms, 140ms) linear; }   /* 돌아올 때는 바로 1 */
