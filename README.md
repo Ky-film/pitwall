@@ -36,7 +36,10 @@ It runs on Windows and macOS. The interface is in English and Korean. Pick one w
 - [Install](#install)
 - [When it fits](#when-it-fits)
 - [Privacy](#privacy)
+- [Things to know](#things-to-know)
+- [Before you use it](#before-you-use-it)
 - [Feedback](#feedback)
+- [License](#license)
 
 <sub>Tip: the ☰ button at the top right of this README opens an outline beside the text.</sub>
 
