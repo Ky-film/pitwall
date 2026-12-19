@@ -25,7 +25,7 @@ It runs on Windows and macOS. The interface is in English and Korean. Pick one w
 - [Several accounts](#several-accounts-on-one-platform)
 - [Sessions](#work-in-your-sessions-without-leaving-the-window)
 - [MCP](#let-your-ai-check-pitwall-mcp)
-- [Coming next](#coming-next-one-hub-for-your-ai-projects)
+- [Upcoming features](#upcoming-features-one-hub-for-your-ai-projects)
 - [Widget](#the-widget-tells-you-when-a-reply-lands)
 - [Higgsfield](#higgsfield)
 - [What it reads](#what-it-reads)
@@ -124,7 +124,7 @@ Things to know before you rely on it:
 
 <sub>[↑ Back to contents](#contents)</sub>
 
-## Coming next: one hub for your AI projects
+## Upcoming features: one hub for your AI projects
 
 Today PitwAll shows how much each AI account has left and opens its sessions right next to the list. The next step is to run the work itself from here. None of this is built yet, and the details may change.
 
