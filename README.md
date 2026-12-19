@@ -20,7 +20,26 @@ PitwAll is a desktop app that shows several AI accounts in one window: how much 
 
 It runs on Windows and macOS. The interface is in English and Korean. Pick one when you install, or switch any time in **Settings › General › Language**. Every screenshot here uses sample accounts and made-up session titles, and the pages inside the session panes are stand-ins drawn for the screenshots, not the real sites.
 
-**Contents:** [Several accounts](#several-accounts-on-one-platform) · [Sessions](#work-in-your-sessions-without-leaving-the-window) · [MCP](#let-your-ai-check-pitwall-mcp) · [Coming next](#coming-next-one-hub-for-your-ai-projects) · [Widget](#the-widget-tells-you-when-a-reply-lands) · [Higgsfield](#higgsfield) · [What it reads](#what-it-reads) · [Usage over time](#usage-over-time-and-api-spend) · [Cards only](#cards-only) · [Alerts](#alerts) · [Making it yours](#making-it-yours) · [Phone](#phone-and-web) · [Install](#install) · [When it fits](#when-it-fits) · [What leaves your computer](#what-leaves-your-computer) · [Feedback](#feedback)
+## Contents
+
+- [Several accounts](#several-accounts-on-one-platform)
+- [Sessions](#work-in-your-sessions-without-leaving-the-window)
+- [MCP](#let-your-ai-check-pitwall-mcp)
+- [Coming next](#coming-next-one-hub-for-your-ai-projects)
+- [Widget](#the-widget-tells-you-when-a-reply-lands)
+- [Higgsfield](#higgsfield)
+- [What it reads](#what-it-reads)
+- [Usage over time](#usage-over-time-and-api-spend)
+- [Cards only](#cards-only)
+- [Alerts](#alerts)
+- [Making it yours](#making-it-yours)
+- [Phone](#phone-and-web)
+- [Install](#install)
+- [When it fits](#when-it-fits)
+- [What leaves your computer](#what-leaves-your-computer)
+- [Feedback](#feedback)
+
+<sub>Tip: the ☰ button at the top right of this README opens an outline beside the text.</sub>
 
 ## Several accounts on one platform
 
@@ -31,6 +50,8 @@ You can add the same platform more than once. Each account gets its own card and
 Higgsfield works the same way, with one card per account.
 
 ![Two Higgsfield accounts](docs/img/en/higgsfield-two-accounts.webp)
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Work in your sessions without leaving the window
 
@@ -63,6 +84,8 @@ Sessions are sorted running first, then new replies, then stopped. Claude sessio
 - Right-click or long-press a session to choose where it opens: beside, in this pane, in a new window, or in your own browser.
 
 ![The menu for choosing where a session opens](docs/img/en/menu-session.webp)
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Let your AI check PitwAll (MCP)
 
@@ -99,6 +122,8 @@ Things to know before you rely on it:
 
 ![MCP settings](docs/img/en/settings-mcp.webp)
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Coming next: one hub for your AI projects
 
 Today PitwAll shows how much each AI account has left and opens its sessions right next to the list. The next step is to run the work itself from here. None of this is built yet, and the details may change.
@@ -110,6 +135,8 @@ Today PitwAll shows how much each AI account has left and opens its sessions rig
 - **Handoffs and file sharing.** AIs leave notes and pass files to each other through PitwAll. When one account runs low, another AI picks up where it stopped.
 
 It starts with the AI apps on this computer, the same way MCP works today. Messages and files stay on this computer. Bringing in web and phone apps needs remote MCP, which is also planned.
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## The widget tells you when a reply lands
 
@@ -127,6 +154,8 @@ With the main window closed, the widget stays in a corner of the screen and show
 - The × closes it. Close everything and the app waits in the tray until you bring the widget back.
 - You pick which accounts appear on which screen. Session rows follow the list style you chose for the main window (**Boxed** or **Rows**).
 - It can stay up next to the main window instead of replacing it.
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Higgsfield
 
@@ -151,6 +180,8 @@ In widget mode Higgsfield can have its own small window next to the widget, so t
 
 ![The widget with the Higgsfield window beside it](docs/img/en/widget-higgsfield.webp)
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## What it reads
 
 | Platform | What you see | What you can adjust |
@@ -166,6 +197,8 @@ You can change each platform's defaults under **Settings › Platforms**.
 
 None of this comes from an official API. The app signs in through each platform's own login page and reads the same numbers that platform shows on its usage screen. When a platform changes its site, that card can stop working until the app is updated.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Usage over time and API spend
 
 Alongside each limit, the card shows how fast your usage is changing.
@@ -179,6 +212,8 @@ Alongside each limit, the card shows how fast your usage is changing.
 - Higgsfield has the same idea in minutes: generations and credits over the last 15 minutes, or any span you add.
 - Limits can be drawn as rings or as bars, in five colors that change every 20%.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Cards only
 
 This is how the app starts: no window frame or background, only the glass cards on the desktop. Move the mouse over them to show the menu bar.
@@ -190,6 +225,8 @@ The empty space between and below the cards lets the mouse through, so you can c
 If you want the background back while the mouse is over the window, turn off **Keep background hidden** in Settings. Turn off **Cards only** for a regular window.
 
 ![The regular window with one account, and with eight](docs/img/en/window-one-many.webp)
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Alerts
 
@@ -204,6 +241,8 @@ Alerts show on the widget, as desktop notifications, or both. Each kind and each
 ![The alert list under the bell in the menu bar](docs/img/en/alerts-panel.webp)
 
 ![Alert settings](docs/img/en/settings-alert.webp)
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Making it yours
 
@@ -226,11 +265,15 @@ Themes are default and glass, light and dark, plus a monochrome switch. Limits c
 
 ![Glass light, default dark and monochrome](docs/img/en/themes.webp)
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Phone and web
 
 A read-only page shows the same numbers on your phone. It is off until you turn it on. You connect it with a short code from Settings, and you can add the page to your home screen. Making a new code disconnects every device that used the old one. See "What leaves your computer" before you use it.
 
 ![Phone and web settings](docs/img/en/settings-phone.webp)
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Install
 
@@ -244,6 +287,8 @@ To run it from source instead, clone the repo and run `npm install`, then `npm s
 
 The app checks for a new version shortly after it starts and every six hours. It downloads only when you click, checks the file's hash, and goes back to the previous version if the new one does not start. That last part is new and less tested.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## When it fits
 
 It fits if you have several AI subscriptions, or several accounts on one platform, and you are tired of checking them one at a time.
@@ -255,6 +300,8 @@ It probably does not fit if:
 - You are not comfortable with an unofficial app reading your usage pages. Read each platform's terms and decide for yourself.
 - You only run signed software.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## What leaves your computer
 
 - Your logins stay in a separate browser profile per account, on your disk. The app never copies cookie values out of it.
@@ -262,10 +309,14 @@ It probably does not fit if:
 - The phone and web view works by uploading numbers to a small database: usage figures, card names, session titles, your computer's name, and folder paths of local code sessions. It does not upload logins or email addresses. Nothing is uploaded until you turn this on in Settings, and you can point it at your own Supabase project instead.
 - Feedback is sent only when you write some and press send.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Things to know
 
 - This is version 1.0. It has been used daily on Windows and an Apple Silicon Mac.
 - It was built with AI assistance. The comments in the source are in Korean.
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## Before you use it
 
@@ -273,14 +324,20 @@ It probably does not fit if:
 - Your accounts are still covered by each platform's own terms. Please check that the way you use them fits those terms.
 - The app is provided as is, without any warranty. The author can't take responsibility for problems or losses that come from using it.
 
+<sub>[↑ Back to contents](#contents)</sub>
+
 ## Feedback
 
 Bug reports and feature requests: open an issue here, or use the feedback button in the app's menu bar.
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 The PitwAll name and logo are not covered by the license.
+
+<sub>[↑ Back to contents](#contents)</sub>
 
 ---
 
