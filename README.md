@@ -7,7 +7,10 @@
 <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555">
 </p>
 
-**[Download the latest version](../../releases/latest)** · Windows and macOS (Apple Silicon) · [한국어](README.ko.md)
+<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img alt="Download the latest version" src="https://img.shields.io/badge/Download-latest%20version-2f81f7?style=for-the-badge"></a></p>
+<p align="center"><sub>Windows · macOS (Apple Silicon) · <a href="README.ko.md">한국어</a></sub></p>
+
+---
 
 PitwAll is a desktop app that shows several AI accounts in one window: how much of each limit is left, and the sessions of each account, which open right next to the list already signed in. AI apps on the same computer can also ask PitwAll which account to use (MCP).
 

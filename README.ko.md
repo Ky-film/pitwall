@@ -7,7 +7,10 @@
 <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555">
 </p>
 
-**[최신 판 내려받기](../../releases/latest)** · Windows · macOS(Apple Silicon) · [English](README.md)
+<p align="center"><a href="https://github.com/Ky-film/pitwall/releases/latest"><img alt="최신 판 내려받기" src="https://img.shields.io/badge/%EB%82%B4%EB%A0%A4%EB%B0%9B%EA%B8%B0-%EC%B5%9C%EC%8B%A0%20%ED%8C%90-2f81f7?style=for-the-badge"></a></p>
+<p align="center"><sub>Windows · macOS(Apple Silicon) · <a href="README.md">English</a></sub></p>
+
+---
 
 PitwAll은 여러 AI 계정을 한 창에서 보는 데스크톱 앱입니다. 계정마다 한도가 얼마나 남았는지 보여 주고, 각 계정의 세션을 목록 바로 옆에 로그인된 상태로 열어 작업할 수 있습니다. 같은 컴퓨터의 AI 앱이 PitwAll에 어느 계정을 쓸지 물어볼 수도 있습니다(MCP).
 
