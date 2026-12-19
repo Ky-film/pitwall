@@ -1,5 +1,5 @@
 <h1 align="center"><img src="docs/brand/pitwail.svg" alt="PitwAll" width="760"></h1>
-<p align="center"><b>AI 계정 여러 개를 한 창에서.</b></p>
+<p align="center"><b>여러 AI를 모두 한 곳에서 작업하세요</b></p>
 <p align="center">
   <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-2f81f7">
   <img alt="Windows and macOS (Apple Silicon)" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20Apple%20Silicon-555">

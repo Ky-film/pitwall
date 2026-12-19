@@ -1,5 +1,5 @@
 <h1 align="center"><img src="docs/brand/pitwail.svg" alt="PitwAll" width="760"></h1>
-<p align="center"><b>Several AI accounts, one window.</b></p>
+<p align="center"><b>Work with all your AIs in one place</b></p>
 <p align="center">
   <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-2f81f7">
   <img alt="Windows and macOS (Apple Silicon)" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20Apple%20Silicon-555">
