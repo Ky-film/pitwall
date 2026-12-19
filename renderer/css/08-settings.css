@@ -46,6 +46,7 @@
 }
 /* 설정 안내 한 줄(세션 이름은 이 허브에서만 …) */
 .set-note { display: block; margin: -2px 0 2px; font-size: 11px; line-height: 1.5; color: var(--text-3); }
+.set-note.set-url { white-space: nowrap; user-select: text; }   /* 주소는 줄을 바꾸지 않고, 끌어서 복사할 수 있게 */
 .set-msg {
   font-size: 11px; color: var(--text-3); opacity: 0; transition: opacity .2s; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
